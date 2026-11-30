@@ -122,11 +122,46 @@ class K8sSecretExposureSpec:
 
 
 @dataclass
+class K8sRbacPrivescSpec:
+    """The generic 'give this box an over-privileged custom
+    ServiceAccount' capability flagged (but deliberately not built) at
+    K8sSecretExposureSpec's own definition site -- built for
+    cloudbreak-god-clusterbreak. KubernetesBackend creates a Role on
+    the instance's own namespace granting the namespace's `default`
+    ServiceAccount exactly two things: `get` on one named "recon"
+    Secret (readable immediately, no escalation needed), and the real
+    headline over-privilege -- `create` on `rolebindings` plus `bind`
+    on `clusterroles`, with no other rights at all (no generic secrets
+    access). That pair is a real, well-known Kubernetes RBAC
+    privilege-escalation primitive: a ServiceAccount holding both verbs
+    can create a RoleBinding in its OWN namespace referencing any
+    ClusterRole -- including the built-in 'cluster-admin' -- which
+    grants that ClusterRole's full rule set scoped to just that one
+    namespace. Confirmed empirically against a real kind cluster
+    (stolen-token-only, no kubectl credentials) before this was built:
+    the self-escalation genuinely works, and stays namespace-scoped --
+    a different namespace's identically-shaped Secret stayed
+    unreadable even after the escalation succeeded. Several "vault"
+    Secrets are created too, readable only once that escalation has
+    actually happened.
+
+    Distinct in *kind*, not just scope, from K8sSecretExposureSpec
+    (which only ever grants `get` on one fixed Secret, never any
+    RBAC-object verb) -- do not conflate the two."""
+
+    recon_secret_name: str
+    recon_flag_number: int
+    vault_secret_names: list[str]
+    vault_flag_numbers: list[int]
+
+
+@dataclass
 class BoxSpec:
     box_id: str
     hosts: list[HostSpec]
     nested_docker: NestedDockerSpec | None = None
     k8s_secret_exposure: K8sSecretExposureSpec | None = None
+    k8s_rbac_privesc: K8sRbacPrivescSpec | None = None
 
     @property
     def is_multi_host(self) -> bool:
@@ -134,7 +169,7 @@ class BoxSpec:
 
     @property
     def kubernetes_only(self) -> bool:
-        return self.k8s_secret_exposure is not None
+        return self.k8s_secret_exposure is not None or self.k8s_rbac_privesc is not None
 
     @property
     def front_door_host(self) -> HostSpec:
@@ -182,6 +217,17 @@ def _parse_k8s_secret_exposure(raw: dict | None) -> K8sSecretExposureSpec | None
     )
 
 
+def _parse_k8s_rbac_privesc(raw: dict | None) -> K8sRbacPrivescSpec | None:
+    if not raw:
+        return None
+    return K8sRbacPrivescSpec(
+        recon_secret_name=raw["recon_secret_name"],
+        recon_flag_number=int(raw["recon_flag_number"]),
+        vault_secret_names=list(raw["vault_secret_names"]),
+        vault_flag_numbers=[int(n) for n in raw["vault_flag_numbers"]],
+    )
+
+
 def load_spec(path: str) -> BoxSpec:
     with open(path) as f:
         raw = yaml.safe_load(f)
@@ -191,6 +237,7 @@ def load_spec(path: str) -> BoxSpec:
         hosts=hosts,
         nested_docker=_parse_nested_docker(raw.get("nested_docker")),
         k8s_secret_exposure=_parse_k8s_secret_exposure(raw.get("k8s_secret_exposure")),
+        k8s_rbac_privesc=_parse_k8s_rbac_privesc(raw.get("k8s_rbac_privesc")),
     )
     if not any(h.front_door for h in spec.hosts):
         raise ValueError(f"box {spec.box_id} spec has no front_door host")

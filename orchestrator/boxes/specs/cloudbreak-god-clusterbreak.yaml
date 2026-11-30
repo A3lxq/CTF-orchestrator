@@ -1,0 +1,19 @@
+box_id: cloudbreak-god-clusterbreak
+hosts:
+  - name: cluster-tools
+    image: ctf-boxes/cloudbreak-god-clusterbreak:latest
+    front_door: true
+    ports:
+      - {container_port: 5000}
+# Kubernetes-only -- the whole point of this box is a real Kubernetes
+# RBAC privilege-escalation chain; there's no equivalent on
+# DockerBackend. Enforced at the API layer via BoxSpec.kubernetes_only.
+k8s_rbac_privesc:
+  recon_secret_name: nimbus-ops-canary
+  recon_flag_number: 6
+  vault_secret_names:
+    - nimbus-god-vault-1
+    - nimbus-god-vault-2
+    - nimbus-god-vault-3
+    - nimbus-god-vault-4
+  vault_flag_numbers: [7, 8, 9, 10]

@@ -16,7 +16,7 @@ from kubernetes.stream import stream as k8s_stream
 from kubernetes.stream.ws_client import STDIN_CHANNEL
 
 from .. import config
-from ..boxes.registry import BoxSpec, HostSpec, K8sSecretExposureSpec
+from ..boxes.registry import BoxSpec, HostSpec, K8sRbacPrivescSpec, K8sSecretExposureSpec
 from ..models import Instance
 from .base import PortBinding, ProvisionedHost, ProvisionResult, RuntimeBackend
 
@@ -129,6 +129,8 @@ class KubernetesBackend(RuntimeBackend):
             self._label_namespace_privileged(namespace)
         if spec.k8s_secret_exposure:
             self._create_mounted_secret_rbac(namespace, spec.box_id, team_secret, spec.k8s_secret_exposure)
+        if spec.k8s_rbac_privesc:
+            self._create_rbac_privesc_grant(namespace, spec.box_id, team_secret, spec.k8s_rbac_privesc)
 
         used_node_ports = self._used_node_ports()
         provisioned: list[ProvisionedHost] = []
@@ -276,6 +278,80 @@ class KubernetesBackend(RuntimeBackend):
                         resource_names=[exposure.secret_name],
                         verbs=["get"],
                     )
+                ],
+            ),
+        )
+        self._rbac.create_namespaced_role_binding(
+            namespace,
+            k8s_client.V1RoleBinding(
+                metadata=k8s_client.V1ObjectMeta(name=_k8s_name(role_name, "binding")),
+                role_ref=k8s_client.V1RoleRef(
+                    api_group="rbac.authorization.k8s.io", kind="Role", name=role_name
+                ),
+                subjects=[
+                    k8s_client.RbacV1Subject(kind="ServiceAccount", name="default", namespace=namespace)
+                ],
+            ),
+        )
+
+    def _create_rbac_privesc_grant(
+        self, namespace: str, box_id: str, team_secret: str, privesc: K8sRbacPrivescSpec
+    ) -> None:
+        """Creates the one 'recon' Secret plus every 'vault' Secret
+        (all holding this box's own flag values), then a single Role
+        granting the namespace's `default` ServiceAccount exactly two
+        kinds of rights: `get` on the recon Secret alone (readable
+        immediately, no escalation needed), and -- the actual
+        over-privilege this box's whole chain exists to abuse --
+        `create` on rolebindings plus `bind` on clusterroles, with no
+        generic `secrets` access at all. That pair lets the
+        ServiceAccount create a RoleBinding in this SAME namespace
+        referencing any ClusterRole (including the built-in
+        'cluster-admin'), which grants that ClusterRole's rules scoped
+        to just this namespace -- confirmed empirically (stolen-token-
+        only, against a real kind cluster) to work, and to stay
+        genuinely namespace-scoped. No explicit cleanup needed: the
+        instance's namespace deletion already removes every object
+        created here."""
+        recon_flag = _compute_box_flag(box_id, team_secret, privesc.recon_flag_number)
+        self._core.create_namespaced_secret(
+            namespace,
+            k8s_client.V1Secret(
+                metadata=k8s_client.V1ObjectMeta(name=privesc.recon_secret_name),
+                string_data={"value": recon_flag},
+            ),
+        )
+        for name, flag_number in zip(privesc.vault_secret_names, privesc.vault_flag_numbers):
+            vault_flag = _compute_box_flag(box_id, team_secret, flag_number)
+            self._core.create_namespaced_secret(
+                namespace,
+                k8s_client.V1Secret(
+                    metadata=k8s_client.V1ObjectMeta(name=name),
+                    string_data={"value": vault_flag},
+                ),
+            )
+        role_name = _k8s_name(box_id, "narrow")
+        self._rbac.create_namespaced_role(
+            namespace,
+            k8s_client.V1Role(
+                metadata=k8s_client.V1ObjectMeta(name=role_name),
+                rules=[
+                    k8s_client.V1PolicyRule(
+                        api_groups=[""],
+                        resources=["secrets"],
+                        resource_names=[privesc.recon_secret_name],
+                        verbs=["get"],
+                    ),
+                    k8s_client.V1PolicyRule(
+                        api_groups=["rbac.authorization.k8s.io"],
+                        resources=["rolebindings"],
+                        verbs=["create", "get", "list"],
+                    ),
+                    k8s_client.V1PolicyRule(
+                        api_groups=["rbac.authorization.k8s.io"],
+                        resources=["clusterroles"],
+                        verbs=["bind", "get", "list"],
+                    ),
                 ],
             ),
         )
