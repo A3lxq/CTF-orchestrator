@@ -42,3 +42,7 @@
 	path = boxes-src/domainzero-veteran-breachlog
 	url = git@github.com:A3lxq/domainzero-veteran-breachlog.git
 	branch = CTF_BOXES
+[submodule "boxes-src/cloudbreak-expert-k8sedge"]
+	path = boxes-src/cloudbreak-expert-k8sedge
+	url = git@github.com:A3lxq/cloudbreak-expert-k8sedge.git
+	branch = CTF_BOXES
