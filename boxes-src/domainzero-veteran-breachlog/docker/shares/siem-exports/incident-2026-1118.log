@@ -1,0 +1,13 @@
+[2026-11-18 02:14:01] INFO  auth: bind attempt uid=a.reyes result=FAILURE reason=invalid_credentials
+[2026-11-18 02:14:03] INFO  auth: bind attempt uid=a.reyes result=FAILURE reason=invalid_credentials
+[2026-11-18 02:14:03] DEBUG auth: retry trace -- ldap_simple_bind_s(dn="CN=a.reyes,CN=Users,DC=domainzero,DC=local", pw="Threat-Hunter-99!") rc=49
+[2026-11-18 02:14:06] INFO  auth: bind attempt uid=a.reyes result=SUCCESS
+[2026-11-18 02:14:07] INFO  session: a.reyes opened interactive session on WKSTN-SOC-04
+[2026-11-18 02:41:52] INFO  auth: bind attempt uid=svc-reports-sync result=SUCCESS (service logon)
+[2026-11-18 03:00:00] INFO  scheduler: nightly SIEM export job completed, 1 file rotated
+
+-- SOC analyst note: the DEBUG line above is exactly the kind of thing
+-- this ticket exists to get fixed -- a plaintext credential sitting in
+-- a log line because of a retry-tracer nobody remembered to scope
+-- down to "was the attempt successful," not "what did they type."
+-- FLAG3_PLACEHOLDER

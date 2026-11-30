@@ -1,0 +1,10 @@
+ir-privileged-ops -- gated by IR-Responders group membership, not a
+per-account ACL. svc-reports-sync's own group membership is what gets
+you here, not its name specifically.
+
+FLAG9_PLACEHOLDER
+
+Last thing on the list before closing CASE-2026-1118 out: pull
+krbtgt's own directory entry and confirm nothing on it looks tampered
+with. It hasn't been touched -- but check it yourself, don't just take
+this note's word for it.

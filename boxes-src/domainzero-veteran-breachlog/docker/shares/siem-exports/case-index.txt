@@ -1,0 +1,13 @@
+Open IR cases, most recent first:
+
+  CASE-2026-1118  "Repeated auth failures against a helpdesk-adjacent
+                    account, debug tracing left on overnight by
+                    mistake -- see incident-2026-1118.log"           [OPEN]
+  CASE-2026-1091  "Decommissioned test VLAN, false positive"        [CLOSED]
+  CASE-2026-1077  "Phishing report, no compromise confirmed"        [CLOSED]
+
+FLAG2_PLACEHOLDER
+
+Reminder from last week's retro: whoever left verbose/debug logging
+enabled on the DC's auth path for CASE-2026-1118 needs to turn it back
+off -- it's catching far more than it should in the trace lines.

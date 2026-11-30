@@ -1,0 +1,11 @@
+Meridian Systems -- SIEM Export Archive (read-only mirror)
+
+This share holds a rolling export of recent authentication and
+directory-service events, pulled nightly for the incident-response
+team's own offline analysis tooling. Nothing in here should be
+considered current -- always correlate against the live directory
+before acting on anything.
+
+See case-index.txt for the current case list.
+
+FLAG1_PLACEHOLDER
