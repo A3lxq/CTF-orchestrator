@@ -1,0 +1,33 @@
+box_id: domainzero-god-pipeline
+# This box's own design needs real Docker-socket access as part of the
+# puzzle (the ci-runner's container-escape step). On this shared,
+# multi-tenant orchestrator that's safe only if it's scoped to one
+# team's own disposable nested Docker daemon, never the real host's --
+# see registry.py's NestedDockerSpec and docker_backend.py's
+# _provision_nested_docker_sync. Same outer_image/privileged settling
+# as legendary-ferrymans-relay (same empirical spike result: plain
+# privileged docker:27-dind is what actually works on this host).
+nested_docker:
+  outer_image: docker:27-dind
+  privileged: true
+  dockerd_ready_timeout_seconds: 90
+  # The nested daemon has no internet egress -- the player's own
+  # escape step (docker run -v meridian-pipeline-host-secrets:/data
+  # alpine ...) needs this already preloaded, not pulled live.
+  extra_preload_images: ["alpine:latest"]
+hosts:
+  # None of these are real top-level containers -- see HostSpec.nested_docker
+  # and the module docstring on nested_stacks/domainzero_god_pipeline.py.
+  - name: ci-app
+    image: ctf-boxes/domainzero-god-pipeline-ci-app:latest
+    front_door: true
+    nested_docker: true
+    ports:
+      - {container_port: 8080}
+      - {container_port: 22}
+  - name: ad-dc
+    image: ctf-boxes/domainzero-god-pipeline-ad-dc:latest
+    nested_docker: true
+  - name: ci-runner
+    image: ctf-boxes/domainzero-god-pipeline-ci-runner:latest
+    nested_docker: true

@@ -1,0 +1,8 @@
+Pipeline dashboard (read-only access while your real account request
+is pending):
+
+  username: ci-viewer
+  password: Onboarding-Temp-2026!
+
+This was supposed to be rotated out after your first week. Nobody
+circled back to actually do that for the last several hires.

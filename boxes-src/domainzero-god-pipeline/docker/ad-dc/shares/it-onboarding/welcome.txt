@@ -1,0 +1,8 @@
+Meridian Systems -- IT Onboarding (temporary share, guest access)
+
+New hire checklist:
+1. Get your AD account from IT (ci-viewer for CI/CD dashboard access).
+2. Set up VPN per the separate onboarding email.
+3. Read ci-dashboard-access.txt for your pipeline login.
+
+FLAG3_PLACEHOLDER
