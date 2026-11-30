@@ -1,0 +1,9 @@
+box_id: cloudbreak-legendary-fullstack
+hosts:
+  - name: nimbus-freight
+    image: ctf-boxes/cloudbreak-legendary-fullstack:latest
+    front_door: true
+    ports:
+      - {container_port: 22}
+      - {container_port: 80}
+      - {container_port: 5000}
