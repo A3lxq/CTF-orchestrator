@@ -1,0 +1,18 @@
+box_id: domainzero-legendary-domainfall
+hosts:
+  - name: dc1
+    image: ctf-boxes/domainzero-legendary-domainfall:latest
+    front_door: true
+    extra_capabilities: [SYS_ADMIN, NET_ADMIN]
+    readiness_timeout_seconds: 90.0
+    ports:
+      - {container_port: 445}
+      - {container_port: 139}
+      - {container_port: 389}
+      - {container_port: 636}
+      - {container_port: 88}
+      - {container_port: 464}
+      - {container_port: 53}
+      - {container_port: 135}
+      - {container_port: 3268}
+      - {container_port: 3269}

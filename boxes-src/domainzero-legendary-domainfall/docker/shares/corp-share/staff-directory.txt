@@ -1,0 +1,12 @@
+IT / Helpdesk contacts:
+
+  m.osei          -- Migration Project Lead (new hire, temp password
+                      still active on the account -- IT keeps meaning
+                      to force a reset at first login and keeps not
+                      getting to it)
+  svc-dirsync     -- Directory sync service account (do not disable)
+
+Temp password convention for new hires this quarter:
+  <FirstInitial><LastName>-Welcome-2026!
+
+FLAG2_PLACEHOLDER
