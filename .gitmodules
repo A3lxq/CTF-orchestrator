@@ -54,3 +54,7 @@
 	path = boxes-src/cloudbreak-legendary-fullstack
 	url = git@github.com:A3lxq/cloudbreak-legendary-fullstack.git
 	branch = CTF_BOXES
+[submodule "boxes-src/cloudbreak-god-clusterbreak"]
+	path = boxes-src/cloudbreak-god-clusterbreak
+	url = git@github.com:A3lxq/cloudbreak-god-clusterbreak.git
+	branch = CTF_BOXES
