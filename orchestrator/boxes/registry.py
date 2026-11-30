@@ -97,14 +97,44 @@ class NestedDockerSpec:
 
 
 @dataclass
+class K8sSecretExposureSpec:
+    """Present only on a box whose own design needs a deliberately
+    over-permissive, narrowly-scoped RBAC grant on the instance's own
+    namespace -- currently cloudbreak-expert-k8sedge, whose headline
+    technique (mounted ServiceAccount token + RBAC abuse) is only
+    meaningful against a real Kubernetes API server. KubernetesBackend
+    creates one Secret (holding this flag's value) plus a Role (one
+    `get` rule, scoped to that one named Secret) and a RoleBinding
+    granting it to the namespace's own `default` ServiceAccount -- the
+    one every Pod gets auto-mounted unless it opts out, so the box's
+    own in-container RCE can steal that token and use it against the
+    real k8s API with no custom ServiceAccount of its own needed.
+    Deliberately NOT the same thing as a future generic "give this box
+    an over-privileged custom ServiceAccount" capability a full RBAC-
+    privesc-chain box (cloudbreak-god-clusterbreak) will eventually
+    need -- this is a single fixed Secret-read grant, nothing more.
+    DockerBackend has no equivalent (there's no k8s API to attack under
+    Docker), so a box that sets this is Kubernetes-only -- see
+    BoxSpec.kubernetes_only."""
+
+    secret_name: str
+    flag_number: int
+
+
+@dataclass
 class BoxSpec:
     box_id: str
     hosts: list[HostSpec]
     nested_docker: NestedDockerSpec | None = None
+    k8s_secret_exposure: K8sSecretExposureSpec | None = None
 
     @property
     def is_multi_host(self) -> bool:
         return len(self.hosts) > 1
+
+    @property
+    def kubernetes_only(self) -> bool:
+        return self.k8s_secret_exposure is not None
 
     @property
     def front_door_host(self) -> HostSpec:
@@ -143,6 +173,15 @@ def _parse_nested_docker(raw: dict | None) -> NestedDockerSpec | None:
     )
 
 
+def _parse_k8s_secret_exposure(raw: dict | None) -> K8sSecretExposureSpec | None:
+    if not raw:
+        return None
+    return K8sSecretExposureSpec(
+        secret_name=raw["secret_name"],
+        flag_number=int(raw["flag_number"]),
+    )
+
+
 def load_spec(path: str) -> BoxSpec:
     with open(path) as f:
         raw = yaml.safe_load(f)
@@ -151,6 +190,7 @@ def load_spec(path: str) -> BoxSpec:
         box_id=raw["box_id"],
         hosts=hosts,
         nested_docker=_parse_nested_docker(raw.get("nested_docker")),
+        k8s_secret_exposure=_parse_k8s_secret_exposure(raw.get("k8s_secret_exposure")),
     )
     if not any(h.front_door for h in spec.hosts):
         raise ValueError(f"box {spec.box_id} spec has no front_door host")

@@ -1,5 +1,7 @@
 import asyncio
 import contextlib
+import hashlib
+import hmac
 import re
 import shlex
 import socket
@@ -14,7 +16,7 @@ from kubernetes.stream import stream as k8s_stream
 from kubernetes.stream.ws_client import STDIN_CHANNEL
 
 from .. import config
-from ..boxes.registry import BoxSpec, HostSpec
+from ..boxes.registry import BoxSpec, HostSpec, K8sSecretExposureSpec
 from ..models import Instance
 from .base import PortBinding, ProvisionedHost, ProvisionResult, RuntimeBackend
 
@@ -52,6 +54,23 @@ def _k8s_name(*parts: str) -> str:
     return name[:63].rstrip("-")
 
 
+def _compute_box_flag(box_id: str, team_secret: str, flag_number: int) -> str:
+    """HMAC-SHA256(team_secret, "<box_id>:<flag_number>")[:10], wrapped
+    HLC{...} -- the exact same formula every box's own generate_flags.py
+    independently implements, and that ctf-platform's own flags.py also
+    independently re-implements to verify player submissions. The
+    orchestrator itself otherwise never computes a flag value (every
+    other box's flags are a purely in-container concern, computed only
+    from the team_secret env var the orchestrator merely passes
+    through) -- this one case is a deliberate, narrow exception: a
+    k8s_secret_exposure box's Secret has to exist and be readable
+    BEFORE the box's own container ever runs, since it's what an
+    RBAC-abuse chain is reading, not something the box's own process
+    would ever write into Kubernetes' Secret store itself."""
+    digest = hmac.new(team_secret.encode(), f"{box_id}:{flag_number}".encode(), hashlib.sha256).hexdigest()
+    return f"HLC{{{digest[:10]}}}"
+
+
 class KubernetesBackend(RuntimeBackend):
     name = "kubernetes"
 
@@ -75,6 +94,7 @@ class KubernetesBackend(RuntimeBackend):
         self._core = k8s_client.CoreV1Api()
         self._apps = k8s_client.AppsV1Api()
         self._net = k8s_client.NetworkingV1Api()
+        self._rbac = k8s_client.RbacAuthorizationV1Api()
         # A real threading.Lock, not asyncio.Lock -- _provision_sync runs
         # in a worker thread (via asyncio.to_thread), not a coroutine, so
         # an asyncio.Lock can't be correctly acquired here at all. Same
@@ -107,6 +127,8 @@ class KubernetesBackend(RuntimeBackend):
             # this label for. A no-op on a cluster that doesn't enforce
             # PSA at all (this project's own kind cluster included).
             self._label_namespace_privileged(namespace)
+        if spec.k8s_secret_exposure:
+            self._create_mounted_secret_rbac(namespace, spec.box_id, team_secret, spec.k8s_secret_exposure)
 
         used_node_ports = self._used_node_ports()
         provisioned: list[ProvisionedHost] = []
@@ -218,6 +240,56 @@ class KubernetesBackend(RuntimeBackend):
                 raise
         self._core.create_namespace(
             k8s_client.V1Namespace(metadata=k8s_client.V1ObjectMeta(name=namespace))
+        )
+
+    def _create_mounted_secret_rbac(
+        self, namespace: str, box_id: str, team_secret: str, exposure: K8sSecretExposureSpec
+    ) -> None:
+        """Creates the one Secret (holding this flag's value) plus a
+        Role (a single `get` rule, scoped to that one named Secret) and
+        a RoleBinding granting it to this namespace's own `default`
+        ServiceAccount -- the one every Pod in the namespace gets
+        auto-mounted at /var/run/secrets/kubernetes.io/serviceaccount/
+        unless it opts out with automountServiceAccountToken: false
+        (this box's own Deployment, created later in _provision_sync,
+        never opts out). No explicit cleanup needed: deleting the
+        instance's namespace (see destroy()) already deletes every
+        namespace-scoped object inside it, Secret/Role/RoleBinding
+        included."""
+        flag_value = _compute_box_flag(box_id, team_secret, exposure.flag_number)
+        self._core.create_namespaced_secret(
+            namespace,
+            k8s_client.V1Secret(
+                metadata=k8s_client.V1ObjectMeta(name=exposure.secret_name),
+                string_data={"value": flag_value},
+            ),
+        )
+        role_name = _k8s_name(exposure.secret_name, "reader")
+        self._rbac.create_namespaced_role(
+            namespace,
+            k8s_client.V1Role(
+                metadata=k8s_client.V1ObjectMeta(name=role_name),
+                rules=[
+                    k8s_client.V1PolicyRule(
+                        api_groups=[""],
+                        resources=["secrets"],
+                        resource_names=[exposure.secret_name],
+                        verbs=["get"],
+                    )
+                ],
+            ),
+        )
+        self._rbac.create_namespaced_role_binding(
+            namespace,
+            k8s_client.V1RoleBinding(
+                metadata=k8s_client.V1ObjectMeta(name=_k8s_name(role_name, "binding")),
+                role_ref=k8s_client.V1RoleRef(
+                    api_group="rbac.authorization.k8s.io", kind="Role", name=role_name
+                ),
+                subjects=[
+                    k8s_client.RbacV1Subject(kind="ServiceAccount", name="default", namespace=namespace)
+                ],
+            ),
         )
 
     # ---- nested-docker provisioning (currently: legendary-ferrymans-relay) --

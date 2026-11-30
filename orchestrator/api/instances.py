@@ -104,6 +104,19 @@ async def create_instance(req: CreateInstanceRequest):
         except KeyError as e:
             raise HTTPException(status_code=404, detail=str(e)) from e
 
+        # A box can set BoxSpec.kubernetes_only (see registry.py's
+        # K8sSecretExposureSpec) when its own headline technique only
+        # means anything against a real Kubernetes API server -- there's
+        # no equivalent capability on DockerBackend, so reject this
+        # cleanly here rather than letting a deep, confusing failure
+        # surface from inside the backend itself.
+        requested_backend = req.backend or config.DEFAULT_BACKEND
+        if spec.kubernetes_only and requested_backend != "kubernetes":
+            raise HTTPException(
+                status_code=400,
+                detail=f"box {req.box_id!r} only supports the kubernetes backend",
+            )
+
         ttl = req.ttl_minutes or config.DEFAULT_TTL_MINUTES
         instance = Instance(
             team_id=req.team_id,
