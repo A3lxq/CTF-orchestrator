@@ -1,0 +1,14 @@
+box_id: cloudbreak-expert-k8sedge
+hosts:
+  - name: fleet-sync
+    image: ctf-boxes/cloudbreak-expert-k8sedge:latest
+    front_door: true
+    ports:
+      - {container_port: 5000}
+# Kubernetes-only -- the whole point of this box is stealing the pod's
+# own mounted ServiceAccount token and abusing a real k8s RBAC grant;
+# there's no equivalent capability on DockerBackend at all. Enforced at
+# the API layer (orchestrator/api/instances.py) via BoxSpec.kubernetes_only.
+k8s_secret_exposure:
+  secret_name: nimbus-k8s-secrets
+  flag_number: 6
