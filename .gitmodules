@@ -50,3 +50,7 @@
 	path = boxes-src/domainzero-legendary-domainfall
 	url = git@github.com:A3lxq/domainzero-legendary-domainfall.git
 	branch = CTF_BOXES
+[submodule "boxes-src/cloudbreak-legendary-fullstack"]
+	path = boxes-src/cloudbreak-legendary-fullstack
+	url = git@github.com:A3lxq/cloudbreak-legendary-fullstack.git
+	branch = CTF_BOXES
