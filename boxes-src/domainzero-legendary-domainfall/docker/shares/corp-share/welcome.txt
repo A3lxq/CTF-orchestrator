@@ -1,9 +1,0 @@
-Meridian Systems -- Corporate Share (read-only mirror)
-
-This is the final case file in the Domain Zero Directory engagement:
-the directory migration project that was supposed to clean up every
-loose end this season's earlier incidents uncovered. It didn't.
-
-See staff-directory.txt for current IT/helpdesk contacts.
-
-FLAG1_PLACEHOLDER
