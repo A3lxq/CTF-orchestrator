@@ -1,64 +1,64 @@
 [submodule "boxes-src/domainzero-noob-reception"]
 	path = boxes-src/domainzero-noob-reception
-	url = git@github.com:A3lxq/domainzero-noob-reception.git
+	url = https://github.com/A3lxq/domainzero-noob-reception.git
 	branch = CTF_BOXES
 [submodule "boxes-src/cloudbreak-noob-bucket"]
 	path = boxes-src/cloudbreak-noob-bucket
-	url = git@github.com:A3lxq/cloudbreak-noob-bucket.git
+	url = https://github.com/A3lxq/cloudbreak-noob-bucket.git
 	branch = CTF_BOXES
 [submodule "boxes-src/domainzero-beginner-helpdesk"]
 	path = boxes-src/domainzero-beginner-helpdesk
-	url = git@github.com:A3lxq/domainzero-beginner-helpdesk.git
+	url = https://github.com/A3lxq/domainzero-beginner-helpdesk.git
 	branch = CTF_BOXES
 [submodule "boxes-src/cloudbreak-beginner-gitleak"]
 	path = boxes-src/cloudbreak-beginner-gitleak
-	url = git@github.com:A3lxq/cloudbreak-beginner-gitleak.git
+	url = https://github.com/A3lxq/cloudbreak-beginner-gitleak.git
 	branch = CTF_BOXES
 [submodule "boxes-src/domainzero-intermediate-domainedge"]
 	path = boxes-src/domainzero-intermediate-domainedge
-	url = git@github.com:A3lxq/domainzero-intermediate-domainedge.git
+	url = https://github.com/A3lxq/domainzero-intermediate-domainedge.git
 	branch = CTF_BOXES
 [submodule "boxes-src/cloudbreak-veteran-layers"]
 	path = boxes-src/cloudbreak-veteran-layers
-	url = git@github.com:A3lxq/cloudbreak-veteran-layers.git
+	url = https://github.com/A3lxq/cloudbreak-veteran-layers.git
 	branch = CTF_BOXES
 [submodule "boxes-src/domainzero-master-twosites"]
 	path = boxes-src/domainzero-master-twosites
-	url = git@github.com:A3lxq/domainzero-master-twosites.git
+	url = https://github.com/A3lxq/domainzero-master-twosites.git
 	branch = CTF_BOXES
 [submodule "boxes-src/cloudbreak-master-frontdoor"]
 	path = boxes-src/cloudbreak-master-frontdoor
-	url = git@github.com:A3lxq/cloudbreak-master-frontdoor.git
+	url = https://github.com/A3lxq/cloudbreak-master-frontdoor.git
 	branch = CTF_BOXES
 [submodule "boxes-src/domainzero-expert-directory"]
 	path = boxes-src/domainzero-expert-directory
-	url = git@github.com:A3lxq/domainzero-expert-directory.git
+	url = https://github.com/A3lxq/domainzero-expert-directory.git
 	branch = CTF_BOXES
 [submodule "boxes-src/cloudbreak-intermediate-metadata"]
 	path = boxes-src/cloudbreak-intermediate-metadata
-	url = git@github.com:A3lxq/cloudbreak-intermediate-metadata.git
+	url = https://github.com/A3lxq/cloudbreak-intermediate-metadata.git
 	branch = CTF_BOXES
 [submodule "boxes-src/domainzero-veteran-breachlog"]
 	path = boxes-src/domainzero-veteran-breachlog
-	url = git@github.com:A3lxq/domainzero-veteran-breachlog.git
+	url = https://github.com/A3lxq/domainzero-veteran-breachlog.git
 	branch = CTF_BOXES
 [submodule "boxes-src/cloudbreak-expert-k8sedge"]
 	path = boxes-src/cloudbreak-expert-k8sedge
-	url = git@github.com:A3lxq/cloudbreak-expert-k8sedge.git
+	url = https://github.com/A3lxq/cloudbreak-expert-k8sedge.git
 	branch = CTF_BOXES
 [submodule "boxes-src/domainzero-legendary-domainfall"]
 	path = boxes-src/domainzero-legendary-domainfall
-	url = git@github.com:A3lxq/domainzero-legendary-domainfall.git
+	url = https://github.com/A3lxq/domainzero-legendary-domainfall.git
 	branch = CTF_BOXES
 [submodule "boxes-src/cloudbreak-legendary-fullstack"]
 	path = boxes-src/cloudbreak-legendary-fullstack
-	url = git@github.com:A3lxq/cloudbreak-legendary-fullstack.git
+	url = https://github.com/A3lxq/cloudbreak-legendary-fullstack.git
 	branch = CTF_BOXES
 [submodule "boxes-src/cloudbreak-god-clusterbreak"]
 	path = boxes-src/cloudbreak-god-clusterbreak
-	url = git@github.com:A3lxq/cloudbreak-god-clusterbreak.git
+	url = https://github.com/A3lxq/cloudbreak-god-clusterbreak.git
 	branch = CTF_BOXES
 [submodule "boxes-src/domainzero-god-pipeline"]
 	path = boxes-src/domainzero-god-pipeline
-	url = git@github.com:A3lxq/domainzero-god-pipeline.git
+	url = https://github.com/A3lxq/domainzero-god-pipeline.git
 	branch = CTF_BOXES
