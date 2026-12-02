@@ -9,6 +9,22 @@ DATABASE_URL = os.environ.get("ORCHESTRATOR_DATABASE_URL", "sqlite:///./orchestr
 DEFAULT_BACKEND = os.environ.get("ORCHESTRATOR_DEFAULT_BACKEND", "docker")
 BOX_IMAGE_PREFIX = os.environ.get("ORCHESTRATOR_IMAGE_PREFIX", "ctf-boxes")
 DOCKER_HOST_PUBLIC_ADDRESS = os.environ.get("ORCHESTRATOR_PUBLIC_ADDRESS", "127.0.0.1")
+# Used ONLY for the orchestrator's own readiness probe immediately after
+# provisioning a box (docker_backend.py's _wait_for_service calls) --
+# deliberately never DOCKER_HOST_PUBLIC_ADDRESS, even though that's the
+# address actually reported to players as entry_host. Docker's own `-p
+# host:container` publishing always binds the host port on every
+# interface, loopback included, regardless of what public/WAN address is
+# configured -- so probing via 127.0.0.1 here is always correct for a
+# backend that (same as this whole RuntimeBackend) only ever runs
+# alongside the Docker daemon it's provisioning against. Probing via the
+# PUBLIC address instead failed in exactly the way a classic NAT-hairpin/
+# loopback limitation would (confirmed directly on a real deployment,
+# not theoretical): the orchestrator's own outbound connection to its
+# own public IP+forwarded port never completed, so EVERY instance start
+# failed provisioning with "port <public-ip>:<port> never produced a
+# real response" -- a box's container was actually healthy throughout.
+DOCKER_HOST_PROBE_ADDRESS = os.environ.get("ORCHESTRATOR_PROBE_ADDRESS", "127.0.0.1")
 PORT_POOL_START = int(os.environ.get("ORCHESTRATOR_PORT_POOL_START", "20000"))
 PORT_POOL_END = int(os.environ.get("ORCHESTRATOR_PORT_POOL_END", "29999"))
 DEFAULT_TTL_MINUTES = int(os.environ.get("ORCHESTRATOR_DEFAULT_TTL_MINUTES", "120"))

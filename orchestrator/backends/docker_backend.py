@@ -233,7 +233,7 @@ class DockerBackend(RuntimeBackend):
         # of special-casing port 80.
         for port_num, _container_port in front_door_all_host_ports:
             self._wait_for_service(
-                config.DOCKER_HOST_PUBLIC_ADDRESS, port_num, spec.front_door_host.readiness_timeout_seconds
+                config.DOCKER_HOST_PROBE_ADDRESS, port_num, spec.front_door_host.readiness_timeout_seconds
             )
 
         # Internal-only hosts (Master's backoffice, Expert's
@@ -362,9 +362,11 @@ class DockerBackend(RuntimeBackend):
 
         # Same readiness probe every other front door uses, unchanged --
         # the outer container's published port is a real bound port on
-        # this real host regardless of what's nested behind it.
+        # this real host regardless of what's nested behind it. Probed
+        # via DOCKER_HOST_PROBE_ADDRESS (127.0.0.1), not the public
+        # address -- see that config constant's own comment.
         for port_num in front_door_all_host_ports:
-            self._wait_for_service(config.DOCKER_HOST_PUBLIC_ADDRESS, port_num)
+            self._wait_for_service(config.DOCKER_HOST_PROBE_ADDRESS, port_num)
 
         return ProvisionResult(
             network_name=f"ctf-{instance.box_id}-{instance.team_id}",
