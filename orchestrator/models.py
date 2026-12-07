@@ -14,12 +14,40 @@ from sqlalchemy import (
     create_engine,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, sessionmaker
+from sqlalchemy.types import TypeDecorator
 
 from . import config
 
 
 def utcnow() -> datetime:
     return datetime.now(timezone.utc)
+
+
+class UTCDateTime(TypeDecorator):
+    """SQLite silently drops tzinfo on DateTime(timezone=True) round-trips
+    -- confirmed empirically in the sibling ctf-platform service: write a
+    timezone-aware UTC datetime, read it back in a fresh session, tzinfo
+    is None, same wall-clock value. Left naive, expires_at serializes to
+    JSON with no 'Z'/offset suffix, and a browser's `new Date(...)` then
+    parses it as LOCAL time instead of UTC -- for any player not in
+    UTC+0, the computed "remaining time" is wrong by their own UTC
+    offset (the actual root cause behind instances appearing already
+    expired). Every aware datetime this app ever constructs is already
+    UTC (utcnow() above is the only thing that builds one), so
+    re-attaching UTC tzinfo on read is correct and sufficient."""
+
+    impl = DateTime(timezone=True)
+    cache_ok = True
+
+    def process_bind_param(self, value, dialect):
+        if value is not None and value.tzinfo is None:
+            value = value.replace(tzinfo=timezone.utc)
+        return value
+
+    def process_result_value(self, value, dialect):
+        if value is not None and value.tzinfo is None:
+            value = value.replace(tzinfo=timezone.utc)
+        return value
 
 
 class Base(DeclarativeBase):
@@ -62,9 +90,9 @@ class Instance(Base):
     # Nullable/absent for any instance provisioned before this column
     # existed. See backends/base.py's PortBinding.
     ports: Mapped[list | None] = mapped_column(JSON, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
-    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    destroyed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    destroyed_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
 
     hosts: Mapped[list["InstanceHost"]] = relationship(back_populates="instance", cascade="all, delete-orphan")
 
