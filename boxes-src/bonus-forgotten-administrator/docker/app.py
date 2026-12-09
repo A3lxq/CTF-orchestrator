@@ -63,8 +63,9 @@ def index():
     return """<!DOCTYPE html><html><head><title>ledger-tools</title></head><body>
     <h1>ledger-tools</h1>
     <p>Internal handover tooling. Maintained by jtyler_dev until the 2019
-    handover. See <a href="/project">the project page</a> or
-    <a href="/profile">jtyler_dev's profile</a> for background, or
+    handover. See <a href="/project">the project page</a>,
+    <a href="/profile">jtyler_dev's profile</a>, or the
+    <a href="/materials">handover materials</a> he left behind, or
     <a href="/login">staff login</a> if you already have an account.</p>
     </body></html>"""
 
@@ -170,6 +171,40 @@ def view_record(record_id):
     <p><em>owner: {record['owner']}</em></p>
     <p>{record['body']}</p>
     </body></html>"""
+
+
+# Unauthenticated and read-only, same as the rest of /materials -- this
+# is the documented player-facing starting point (see
+# forgotten-administrator-ctf/player-material/Getting-Started.md),
+# missing from this box's own port until now: the file-serving routes
+# below always existed, but nothing linked to them or to the decrypt
+# tool, leaving flags 2 (EXIF), 3, and 5 (both need flagcrypto.py)
+# undiscoverable without already knowing the exact filenames.
+@app.route("/materials")
+def materials_index():
+    return """<!doctype html><html><body>
+    <h1>Handover Materials</h1>
+    <p>Everything John left behind. Nothing here requires a login.</p>
+    <h2>Handover photos (check their metadata)</h2>
+    <ul>
+      <li><a href="/materials/metadata/handover_photo.png">handover_photo.png</a></li>
+      <li><a href="/materials/metadata/scan_backup.png">scan_backup.png</a></li>
+    </ul>
+    <h2>Project repository history</h2>
+    <ul>
+      <li><a href="/materials/stage3/stage3-git-history.tar.gz">stage3-git-history.tar.gz</a>
+      -- download and extract, then <code>git log</code> inside it</li>
+    </ul>
+    <h2>Tools</h2>
+    <p><a href="/materials/tools/flagcrypto.py">flagcrypto.py</a>
+    -- decrypts anything you find that's encrypted, once you have the password:</p>
+    <pre>python3 flagcrypto.py decrypt "&lt;password&gt;" &lt;file&gt; -</pre>
+    </body></html>"""
+
+
+@app.route("/materials/tools/flagcrypto.py")
+def flagcrypto_tool():
+    return send_file("/opt/shared/flagcrypto.py")
 
 
 @app.route("/materials/metadata/<path:filename>")
