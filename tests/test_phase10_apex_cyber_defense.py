@@ -74,11 +74,16 @@ def _ssh_with_key(host: str, port: int, key_path: str, command: str, timeout: fl
 
 
 def _extract_key_from_backup_png(host: str, web_port: int) -> str:
-    """Mirrors the real player path: download the hidden /backup/
+    """Mirrors the real player path: download the hidden /backups/
     security_backup.png and decode the base64 OpenSSH key from its
     EXIF Comment tag -- never reads the box's own scripts/id_rsa
-    directly, so this actually proves the stego mechanism works."""
-    png_bytes = requests.get(f"http://{host}:{web_port}/backup/security_backup.png", timeout=10).content
+    directly, so this actually proves the stego mechanism works.
+    Plural, matching the box's own hint text (docker/scripts/
+    ssh_instructions.txt says "inside the 'backups' directory") -- a
+    stray duplicate singular /backup/ directory with identical content
+    used to mask this test hardcoding the wrong one; the duplicate is
+    now removed, so this must match the real hint exactly."""
+    png_bytes = requests.get(f"http://{host}:{web_port}/backups/security_backup.png", timeout=10).content
     with tempfile.NamedTemporaryFile(suffix=".png") as f:
         f.write(png_bytes)
         f.flush()
