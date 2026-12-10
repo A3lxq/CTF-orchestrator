@@ -8,7 +8,7 @@ box and combined what each one gives you.
 import os
 import sys
 
-from flask import Flask, request, Response
+from flask import Flask, request, Response, render_template
 from lxml import etree
 
 sys.path.insert(0, "/opt/shared")
@@ -24,14 +24,7 @@ def flag(n):
 
 @app.route("/")
 def index():
-    return f"""<!DOCTYPE html><html><head><title>Front Desk</title></head><body>
-    <!-- {flag(1)} -->
-    <h1>Halcyon Regional Branch — Front Desk</h1>
-    <!-- staff login at /login, schedule importer at /import-schedule -->
-    <p>Everything your branch needs, in one portal. See
-    <a href="/final.enc">final.enc</a> — the last piece of this case file,
-    available from day one. You'll need more than this page to open it.</p>
-    </body></html>"""
+    return render_template("index.html", flag1=flag(1))
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -42,26 +35,15 @@ def login():
         p = request.form.get("password", "")
         # INTENTIONALLY WEAK: real, working default creds, no injection needed.
         if u == "branch_staff" and p == "branch2024":
-            return f"<h2>Welcome back.</h2><p>{flag(2)}</p>"
+            return render_template("login_success.html", flag2=flag(2))
         error = "Invalid credentials."
-    return f"""<!DOCTYPE html><html><body>
-    <h2>Staff Login</h2>
-    <p style="color:red">{error}</p>
-    <form method="post">
-      Username: <input name="username"><br>
-      Password: <input name="password" type="password"><br>
-      <button type="submit">Log in</button>
-    </form></body></html>"""
+    return render_template("login.html", error=error)
 
 
 @app.route("/import-schedule", methods=["GET", "POST"])
 def import_schedule():
     if request.method == "GET":
-        return """<!DOCTYPE html><html><body>
-        <h2>Import Shipment Schedule (XML)</h2>
-        <p>POST raw XML as the request body, Content-Type: application/xml.
-        Example: &lt;schedule&gt;&lt;name&gt;Week 12&lt;/name&gt;&lt;/schedule&gt;</p>
-        </body></html>"""
+        return render_template("import_schedule.html")
     # INTENTIONALLY VULNERABLE: classic XXE. External entities and DTDs
     # are explicitly enabled here, with no allowlist on what a <!ENTITY>
     # can point at.

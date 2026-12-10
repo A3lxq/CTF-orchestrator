@@ -13,6 +13,8 @@ RUN /opt/venv/bin/pip install -q --no-cache-dir --retries 10 --timeout 120 \
 
 COPY docker/generate_flags.py /opt/shared/generate_flags.py
 COPY docker/backoffice/app.py /opt/app/app.py
+COPY docker/backoffice/templates/ /opt/app/templates/
+COPY docker/backoffice/static/ /opt/app/static/
 COPY docker/backoffice/entrypoint.sh /opt/entrypoint.sh
 COPY docker/backoffice/supervisord.conf /etc/supervisor/conf.d/ctf.conf
 

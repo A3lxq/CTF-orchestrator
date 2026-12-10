@@ -39,14 +39,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 ?>
 <!DOCTYPE html>
 <html>
-<head><title>Staff Login</title></head>
-<body>
+<head><title>Staff Login</title><link rel="stylesheet" href="/style.css"></head>
+<body class="staff-area">
+<header class="site-header"><div class="header-inner">
+  <span class="brand">Halcyon Dynamics</span>
+  <span class="tag">Reading Room &mdash; Staff</span>
+</div></header>
+<main>
 <h2>Halcyon Reading Room — Staff Login</h2>
-<?php if ($error): ?><p style="color:red"><?= htmlspecialchars($error) ?></p><?php endif; ?>
-<form method="post">
-  Username: <input type="text" name="username"><br>
-  Password: <input type="password" name="password"><br>
+<?php if ($error): ?><p class="error-text"><?= htmlspecialchars($error) ?></p><?php endif; ?>
+<form method="post" class="staff-login-form">
+  <label>Username<br><input type="text" name="username"></label>
+  <label>Password<br><input type="password" name="password"></label>
   <button type="submit">Log in</button>
 </form>
+</main>
 </body>
 </html>

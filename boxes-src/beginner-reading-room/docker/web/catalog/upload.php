@@ -22,13 +22,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['cover'])) {
 ?>
 <!DOCTYPE html>
 <html>
-<head><title>Suggest a Cover Image</title></head>
-<body>
-<h2>Suggest a Cover Image</h2>
-<p><?= htmlspecialchars($msg) ?></p>
-<form method="post" enctype="multipart/form-data">
+<head><title>Suggest a Cover Image</title><link rel="stylesheet" href="/style.css"></head>
+<body class="reading-room">
+<header class="site-header"><div class="header-inner">
+  <span class="brand">Halcyon Dynamics</span>
+  <span class="tag">Reading Room &mdash; Catalog</span>
+</div></header>
+<main>
+<h2 class="catalog-heading">Suggest a Cover Image</h2>
+<?php if ($msg): ?><div class="staff-notice"><?= htmlspecialchars($msg) ?></div><?php endif; ?>
+<form method="post" enctype="multipart/form-data" class="search-form">
   <input type="file" name="cover">
   <button type="submit">Upload</button>
 </form>
+</main>
 </body>
 </html>

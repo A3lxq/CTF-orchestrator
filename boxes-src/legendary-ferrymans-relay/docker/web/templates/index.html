@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- {{ flag1 }} -->
+<h1>Halcyon Dynamics &mdash; Ferryman Relay</h1>
+<p class="meta">Internal relay tooling portal. <a href="/login">Staff login</a> for the client tool download.</p>
+
+<div class="card">
+  <h2>Relay Node Status</h2>
+  <table class="ops-table">
+    <tr><th>Node</th><th>Role</th><th>Latency</th><th>Status</th></tr>
+    <tr><td class="node-id">relay-core-01</td><td>Primary relay</td><td>12ms</td><td><span class="pill pill-ok">online</span></td></tr>
+    <tr><td class="node-id">relay-vault-07</td><td>Secure storage</td><td>19ms</td><td><span class="pill pill-ok">online</span></td></tr>
+    <tr><td class="node-id">relay-edge-03</td><td>Edge sync</td><td>204ms</td><td><span class="pill pill-warn">degraded</span></td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Client Tooling</h2>
+  <p class="desc">Internal relay-client binary distribution. Staff credentials required to access the download link.</p>
+</div>
+{% endblock %}

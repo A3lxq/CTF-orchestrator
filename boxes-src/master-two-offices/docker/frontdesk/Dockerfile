@@ -17,6 +17,8 @@ RUN /opt/venv/bin/pip install -q --no-cache-dir --retries 10 --timeout 120 \
 COPY docker/generate_flags.py /opt/shared/generate_flags.py
 COPY docker/flagcrypto.py /opt/shared/flagcrypto.py
 COPY docker/frontdesk/app.py /opt/app/app.py
+COPY docker/frontdesk/templates/ /opt/app/templates/
+COPY docker/frontdesk/static/ /opt/app/static/
 COPY docker/frontdesk/entrypoint.sh /opt/entrypoint.sh
 COPY docker/frontdesk/supervisord.conf /etc/supervisor/conf.d/ctf.conf
 

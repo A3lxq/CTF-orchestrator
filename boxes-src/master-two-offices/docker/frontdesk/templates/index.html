@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Front Desk{% endblock %}
+{% block content %}
+<!-- {{ flag1 }} -->
+<h1>Halcyon Regional Branch — Front Desk</h1>
+<p class="meta">Everything your branch needs, in one portal.</p>
+
+<div class="kiosk-grid">
+  <a class="kiosk-btn" href="/login">
+    <span class="kiosk-btn-title">Staff Login</span>
+    <span class="kiosk-btn-desc">Branch staff portal access.</span>
+  </a>
+  <a class="kiosk-btn" href="/import-schedule">
+    <span class="kiosk-btn-title">Import Shipment Schedule</span>
+    <span class="kiosk-btn-desc">Upload a schedule as XML.</span>
+  </a>
+  <a class="kiosk-btn" href="/final.enc">
+    <span class="kiosk-btn-title">final.enc</span>
+    <span class="kiosk-btn-desc">The last piece of this case file — available from day one.</span>
+  </a>
+</div>
+
+<p class="visitor-note">You'll need more than this page to open final.enc.</p>
+{% endblock %}

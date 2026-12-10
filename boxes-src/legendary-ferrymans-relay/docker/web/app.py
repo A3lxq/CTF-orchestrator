@@ -4,7 +4,7 @@ Ferryman Relay -- web front door. Flask, port 5000 (published).
 import os
 import sys
 
-from flask import Flask, request, Response, send_from_directory
+from flask import Flask, request, Response, render_template, send_from_directory
 
 sys.path.insert(0, "/opt/shared")
 from generate_flags import flag_for  # noqa: E402
@@ -19,12 +19,7 @@ def flag(n):
 
 @app.route("/")
 def index():
-    return f"""<!DOCTYPE html><html><head><title>Ferryman Relay</title></head><body>
-    <!-- {flag(1)} -->
-    <h1>Halcyon Dynamics -- Ferryman Relay</h1>
-    <p>Internal relay tooling portal. <a href="/login">Staff login</a> for
-    the client tool download.</p>
-    </body></html>"""
+    return render_template("index.html", flag1=flag(1))
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -32,16 +27,9 @@ def login():
     error = ""
     if request.method == "POST":
         if request.form.get("username") == "relay_ops" and request.form.get("password") == "ferryman2024":
-            return f"""<h2>Welcome.</h2><p>{flag(2)}</p>
-            <p>Download the internal client: <a href="/downloads/relay-client">relay-client</a></p>"""
+            return render_template("login.html", success=True, flag2=flag(2))
         error = "Invalid credentials."
-    return f"""<!DOCTYPE html><html><body><h2>Staff Login</h2>
-    <p style="color:red">{error}</p>
-    <form method="post">
-      Username: <input name="username"><br>
-      Password: <input name="password" type="password"><br>
-      <button type="submit">Log in</button>
-    </form></body></html>"""
+    return render_template("login.html", success=False, error=error)
 
 
 @app.route("/admin")

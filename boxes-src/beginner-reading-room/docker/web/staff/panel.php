@@ -11,19 +11,25 @@ $secret = getenv('CTF_SECRET');
 // authentication bypass happened.
 if (($_SESSION['db_username'] ?? '') !== 'admin') {
     http_response_code(403);
-    echo "<h2>403 — administrators only</h2><p>Editing a cookie won't get you in here.</p>";
+    echo "<!DOCTYPE html><html><head><title>403</title><link rel=\"stylesheet\" href=\"/style.css\"></head><body class=\"staff-area\"><main><h2>403 — administrators only</h2><p class=\"error-text\">Editing a cookie won't get you in here.</p></main></body></html>";
     exit;
 }
 ?>
 <!DOCTYPE html>
 <html>
-<head><title>Admin Panel</title></head>
-<body>
+<head><title>Admin Panel</title><link rel="stylesheet" href="/style.css"></head>
+<body class="staff-area">
+<header class="site-header"><div class="header-inner">
+  <span class="brand">Halcyon Dynamics</span>
+  <span class="tag">Reading Room &mdash; Staff</span>
+</div></header>
+<main>
 <h2>Admin Panel</h2>
 <p>You authenticated as the real 'admin' database row. That's not
 something anyone handed you -- see <a href="../catalog/search.php">catalog
 search</a> for more of what this database will tell you if you ask it
 the right way.</p>
-<p><?= flag_for($secret, 5) ?></p>
+<p class="flag-box"><?= flag_for($secret, 5) ?></p>
+</main>
 </body>
 </html>

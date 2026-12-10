@@ -1,15 +1,29 @@
 <!DOCTYPE html>
 <html>
-<head><title>Staff Login</title></head>
+<head>
+<meta charset="utf-8">
+<title>Staff Login</title>
+<link rel="stylesheet" href="/style.css">
+</head>
 <body>
+<header class="site-header">
+  <div class="header-inner">
+    <span class="brand">Halcyon Dynamics</span>
+    <span class="tag">Staff Portal</span>
+  </div>
+</header>
+<main>
+<div class="card">
 <h2>Halcyon Staff Portal</h2>
 <form onsubmit="document.getElementById('r').innerText='Access denied. This incident has been logged. — IT Security'; return false;">
-  <input type="text" placeholder="username"><br>
-  <input type="password" placeholder="password"><br>
+  <input type="text" placeholder="username"><br><br>
+  <input type="password" placeholder="password"><br><br>
   <button type="submit">Log in</button>
 </form>
 <p id="r"></p>
-<p><small>This panel has no backend. It never granted access to anyone,
+<p class="meta"><small>This panel has no backend. It never granted access to anyone,
 including Priya. There is nothing behind it to find.</small></p>
+</div>
+</main>
 </body>
 </html>

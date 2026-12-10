@@ -13,7 +13,7 @@ import os
 import pickle
 import sys
 
-from flask import Flask, request, Response
+from flask import Flask, request, Response, render_template
 
 sys.path.insert(0, "/opt/shared")
 from generate_flags import flag_for  # noqa: E402
@@ -28,12 +28,7 @@ def flag(n):
 
 @app.route("/")
 def index():
-    return f"""Back Office internal tools API
-------------------------------
-note: {flag(6)}
-
-POST base64-encoded pickled job data to /api/process.
-"""
+    return render_template("index.html", flag6=flag(6))
 
 
 @app.route("/ops-portal")

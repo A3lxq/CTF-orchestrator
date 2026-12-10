@@ -19,18 +19,24 @@ if ($q !== '') {
 ?>
 <!DOCTYPE html>
 <html>
-<head><title>Catalog Search</title></head>
-<body>
-<h2>Catalog Search</h2>
-<form method="get">
+<head><title>Catalog Search</title><link rel="stylesheet" href="/style.css"></head>
+<body class="reading-room">
+<header class="site-header"><div class="header-inner">
+  <span class="brand">Halcyon Dynamics</span>
+  <span class="tag">Reading Room &mdash; Catalog Search</span>
+</div></header>
+<main>
+<h2 class="catalog-heading">Catalog Search</h2>
+<form method="get" class="search-form">
   <input type="text" name="q" value="<?= htmlspecialchars($q) ?>" placeholder="title contains...">
   <button type="submit">Search</button>
 </form>
-<?php if ($error): ?><p style="color:red"><?= htmlspecialchars($error) ?></p><?php endif; ?>
+<?php if ($error): ?><p class="error-text"><?= htmlspecialchars($error) ?></p><?php endif; ?>
 <ul>
 <?php foreach ($rows as $r): ?>
   <li><?= htmlspecialchars($r['title']) ?> — <?= htmlspecialchars($r['author']) ?></li>
 <?php endforeach; ?>
 </ul>
+</main>
 </body>
 </html>

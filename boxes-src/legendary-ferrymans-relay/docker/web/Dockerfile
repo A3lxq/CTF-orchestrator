@@ -36,6 +36,8 @@ COPY --from=builder /opt/relay-client /opt/web/downloads/relay-client
 
 COPY docker/generate_flags.py /opt/shared/generate_flags.py
 COPY docker/web/app.py /opt/app/app.py
+COPY docker/web/templates/ /opt/app/templates/
+COPY docker/web/static/ /opt/app/static/
 COPY docker/web/entrypoint.sh /opt/entrypoint.sh
 COPY docker/web/supervisord.conf /etc/supervisor/conf.d/ctf.conf
 RUN chmod +x /opt/entrypoint.sh

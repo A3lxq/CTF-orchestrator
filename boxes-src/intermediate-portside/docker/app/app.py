@@ -41,10 +41,27 @@ def require_role(role):
 
 @app.route("/")
 def index():
-    return """<!DOCTYPE html><html><head><title>Portside</title></head><body>
-    <h1>Portside — Halcyon Logistics</h1>
-    <p>Shipment tracking and manifest portal. See <a href="/docs">API docs</a>,
-    or request a <a href="/guest-token">guest token</a> to explore the API.</p>
+    return """<!DOCTYPE html><html><head><title>Portside</title>
+    <link rel="stylesheet" href="/static/style.css"></head><body>
+    <header class="site-header"><div class="header-inner">
+      <span class="brand">Halcyon Dynamics</span>
+      <span class="tag">Portside — Logistics Operations</span>
+    </div></header>
+    <main>
+      <h1>Portside — Halcyon Logistics</h1>
+      <p class="meta">Shipment tracking and manifest portal.</p>
+      <div class="card">
+        <p>See <a href="/docs">API docs</a>, or request a
+        <a href="/guest-token">guest token</a> to explore the API.</p>
+      </div>
+      <h2>Containers in transit</h2>
+      <table class="ops-table">
+        <tr><th>Container</th><th>Status</th><th>ETA</th></tr>
+        <tr><td><code>HLCU-440192</code></td><td><span class="pill pill-ok">In transit</span></td><td>2 days</td></tr>
+        <tr><td><code>HLCU-440188</code></td><td><span class="pill pill-warn">Delayed</span></td><td>5 days</td></tr>
+        <tr><td><code>HLCU-440201</code></td><td><span class="pill pill-ok">In transit</span></td><td>1 day</td></tr>
+      </table>
+    </main>
     </body></html>"""
 
 
@@ -52,17 +69,40 @@ def index():
 def docs():
     # flag1: left in a comment by whoever wrote this page, same as every
     # other "temporary" internal docs page nobody ever cleans up.
-    return f"""<!DOCTYPE html><html><head><title>Portside API Docs</title></head>
+    return f"""<!DOCTYPE html><html><head><title>Portside API Docs</title>
+    <link rel="stylesheet" href="/static/style.css"></head>
     <body>
     <!-- {flag("1")} -->
-    <h1>Portside API (internal)</h1>
-    <ul>
-      <li><code>GET /guest-token</code> — issue a guest JWT</li>
-      <li><code>GET /manifest/&lt;id&gt;</code> — look up a shipment manifest by numeric id</li>
-      <li><code>GET /reports?file=...</code> — download a named report from the reports/ folder</li>
-      <li><code>GET /preview?url=...</code> — preview an external label image URL before attaching it to a manifest</li>
-      <li><code>GET /admin/dashboard</code> — admin only (Bearer JWT, role=admin)</li>
-    </ul>
+    <header class="site-header"><div class="header-inner">
+      <span class="brand">Halcyon Dynamics</span>
+      <span class="tag">Portside — Logistics Operations</span>
+    </div></header>
+    <main>
+      <h1>Portside API (internal)</h1>
+      <p class="meta">Undocumented, unversioned, and apparently load-bearing. Handle with care.</p>
+      <div class="docs-layout">
+        <nav class="docs-sidebar">
+          <div class="sidebar-title">Endpoints</div>
+          <ul>
+            <li><a href="#guest-token">guest-token</a></li>
+            <li><a href="#manifest">manifest</a></li>
+            <li><a href="#reports">reports</a></li>
+            <li><a href="#preview">preview</a></li>
+            <li><a href="#admin">admin/dashboard</a></li>
+          </ul>
+        </nav>
+        <div class="docs-main">
+          <table class="ops-table">
+            <tr><th>Method</th><th>Path</th><th>Description</th></tr>
+            <tr id="guest-token"><td>GET</td><td><code>/guest-token</code></td><td class="desc">issue a guest JWT</td></tr>
+            <tr id="manifest"><td>GET</td><td><code>/manifest/&lt;id&gt;</code></td><td class="desc">look up a shipment manifest by numeric id</td></tr>
+            <tr id="reports"><td>GET</td><td><code>/reports?file=...</code></td><td class="desc">download a named report from the reports/ folder</td></tr>
+            <tr id="preview"><td>GET</td><td><code>/preview?url=...</code></td><td class="desc">preview an external label image URL before attaching it to a manifest</td></tr>
+            <tr id="admin"><td>GET</td><td><code>/admin/dashboard</code></td><td class="desc">admin only (Bearer JWT, role=admin)</td></tr>
+          </table>
+        </div>
+      </div>
+    </main>
     </body></html>"""
 
 
@@ -126,11 +166,20 @@ def preview():
 def admin_dashboard():
     if not require_role("admin"):
         return Response("403 — admin JWT required.", status=403)
-    return f"""<!DOCTYPE html><html><head><title>Admin</title></head><body>
-    <h1>Admin Dashboard</h1>
-    <p>{flag("4")}</p>
-    <p>See also: <a href="/incident-capture.pcap">incident-capture.pcap</a>
-    (last week's flagged traffic, forwarded by the SOC).</p>
+    return f"""<!DOCTYPE html><html><head><title>Admin</title>
+    <link rel="stylesheet" href="/static/style.css"></head><body>
+    <header class="site-header"><div class="header-inner">
+      <span class="brand">Halcyon Dynamics</span>
+      <span class="tag">Portside — Logistics Operations</span>
+    </div></header>
+    <main>
+      <h1>Admin Dashboard <span class="pill pill-ok">admin</span></h1>
+      <div class="card">
+        <p>{flag("4")}</p>
+      </div>
+      <p>See also: <a href="/incident-capture.pcap">incident-capture.pcap</a>
+      (last week's flagged traffic, forwarded by the SOC).</p>
+    </main>
     </body></html>"""
 
 
