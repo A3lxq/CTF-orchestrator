@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}ledger-tools &mdash; internal project page{% endblock %}
+{% block content %}
+  <h1>ledger-tools</h1>
+  <p class="meta">Internal handover tooling. Maintained by jtyler_dev until the
+  2019 handover. See the admin for ongoing access.</p>
+  <h2>Changelog</h2>
+  <ul class="file-list">
+    <li>v0.4<span class="desc">handover notes added, see repo history. Tagged this build <code>{{ flag1 }}</code> in case anyone needs to reference it later.</span></li>
+    <li>v0.3<span class="desc">admin account provisioned (reused the same password everywhere &mdash; todo: fix before launch &mdash; never got fixed)</span></li>
+    <li>v0.2<span class="desc">initial IDOR-prone record viewer (todo: fix before launch &mdash; never got fixed)</span></li>
+    <li>v0.1<span class="desc">initial commit</span></li>
+  </ul>
+{% endblock %}

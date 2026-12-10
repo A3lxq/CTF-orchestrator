@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Staff Login{% endblock %}
+{% block content %}
+  <h1>Staff Login</h1>
+  <div class="card">
+    {% if error %}<p class="flash-error">{{ error }}</p>{% endif %}
+    <form method="post" class="auth-form">
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" name="username" autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn-primary">Log in</button>
+    </form>
+  </div>
+{% endblock %}

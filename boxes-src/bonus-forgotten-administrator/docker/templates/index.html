@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}ledger-tools{% endblock %}
+{% block content %}
+  <h1>ledger-tools</h1>
+  <p class="meta">Internal handover tooling. Maintained by jtyler_dev until the 2019 handover.</p>
+  <div class="card">
+    <p>See <a href="{{ url_for('project') }}">the project page</a>,
+    <a href="{{ url_for('profile') }}">jtyler_dev's profile</a>, or the
+    <a href="{{ url_for('materials_index') }}">handover materials</a> he left behind.</p>
+  </div>
+  <p>Already have an account? <a href="{{ url_for('login') }}">Staff login</a>.</p>
+{% endblock %}

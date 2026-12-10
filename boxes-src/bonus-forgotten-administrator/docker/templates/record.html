@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Record #{{ record_id }}{% endblock %}
+{% block content %}
+  <h1>{{ record.title }}</h1>
+  <p class="meta">owner: {{ record.owner }} &middot; record id {{ record_id }}</p>
+  <div class="card"><pre>{{ record.body }}</pre></div>
+{% endblock %}

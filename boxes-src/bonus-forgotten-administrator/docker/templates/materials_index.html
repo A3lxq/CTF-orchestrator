@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Handover Materials{% endblock %}
+{% block content %}
+  <h1>Handover Materials</h1>
+  <p class="meta">Everything John left behind. Nothing here requires a login.</p>
+
+  <h2>Handover photos (check their metadata)</h2>
+  <ul class="file-list">
+    <li><a href="{{ url_for('metadata_file', filename='handover_photo.png') }}">handover_photo.png</a></li>
+    <li><a href="{{ url_for('metadata_file', filename='scan_backup.png') }}">scan_backup.png</a></li>
+  </ul>
+
+  <h2>Project repository history</h2>
+  <ul class="file-list">
+    <li><a href="{{ url_for('stage3_file', filename='stage3-git-history.tar.gz') }}">stage3-git-history.tar.gz</a>
+      <span class="desc">download and extract, then <code>git log</code> inside it</span></li>
+  </ul>
+
+  <h2>Tools</h2>
+  <div class="card">
+    <p><a href="{{ url_for('flagcrypto_tool') }}">flagcrypto.py</a>
+    &mdash; decrypts anything you find that's encrypted, once you have the password:</p>
+    <pre><code>python3 flagcrypto.py decrypt "&lt;password&gt;" &lt;file&gt; -</code></pre>
+  </div>
+{% endblock %}
