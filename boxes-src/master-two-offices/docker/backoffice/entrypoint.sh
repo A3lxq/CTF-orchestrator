@@ -15,7 +15,9 @@ getflag 8 > /opt/backoffice/secret/flag8.txt
 chown svc:svc /opt/backoffice/secret/*.txt
 chmod 600 /opt/backoffice/secret/*.txt
 
-# Reachable only after the SUID-awk privesc to root.
+# Reachable only after the SUID-find privesc to root (see the
+# Dockerfile -- find, not awk; this comment used to say "awk" which
+# didn't match what's actually SUID on this image).
 getflag 9 > /root/secret/flag9.txt
 getfrag B > /root/secret/fragmentB.txt
 chmod 600 /root/secret/*.txt
