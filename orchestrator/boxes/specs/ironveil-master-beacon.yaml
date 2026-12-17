@@ -1,0 +1,8 @@
+box_id: ironveil-master-beacon
+hosts:
+  - name: ironveil-master-beacon
+    image: ctf-boxes/ironveil-master-beacon:latest
+    front_door: true
+    ports:
+      - {container_port: 7424}
+      - {container_port: 22}

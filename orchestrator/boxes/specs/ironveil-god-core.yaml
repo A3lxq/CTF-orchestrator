@@ -1,0 +1,8 @@
+box_id: ironveil-god-core
+hosts:
+  - name: ironveil-god-core
+    image: ctf-boxes/ironveil-god-core:latest
+    front_door: true
+    ports:
+      - {container_port: 8900}
+      - {container_port: 22}

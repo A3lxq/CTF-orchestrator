@@ -1,0 +1,8 @@
+box_id: palimpsest-intermediate-storefrontrefresh
+hosts:
+  - name: palimpsest-intermediate-storefrontrefresh
+    image: ctf-boxes/palimpsest-intermediate-storefrontrefresh:latest
+    front_door: true
+    ports:
+      - {container_port: 5000}
+      - {container_port: 22}

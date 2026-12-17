@@ -1,0 +1,8 @@
+box_id: palimpsest-legendary-platformrewrite
+hosts:
+  - name: palimpsest-legendary-platformrewrite
+    image: ctf-boxes/palimpsest-legendary-platformrewrite:latest
+    front_door: true
+    ports:
+      - {container_port: 5000}
+      - {container_port: 22}

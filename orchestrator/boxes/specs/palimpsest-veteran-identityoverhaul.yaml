@@ -1,0 +1,9 @@
+box_id: palimpsest-veteran-identityoverhaul
+hosts:
+  - name: palimpsest-veteran-identityoverhaul
+    image: ctf-boxes/palimpsest-veteran-identityoverhaul:latest
+    front_door: true
+    ports:
+      - {container_port: 8080}
+      - {container_port: 5000}
+      - {container_port: 22}

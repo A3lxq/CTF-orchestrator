@@ -1,0 +1,8 @@
+box_id: ironveil-veteran-sentinel
+hosts:
+  - name: ironveil-veteran-sentinel
+    image: ctf-boxes/ironveil-veteran-sentinel:latest
+    front_door: true
+    ports:
+      - {container_port: 7444}
+      - {container_port: 22}

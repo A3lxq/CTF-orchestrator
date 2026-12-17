@@ -1,0 +1,8 @@
+box_id: ironveil-beginner-vaulttoken
+hosts:
+  - name: ironveil-beginner-vaulttoken
+    image: ctf-boxes/ironveil-beginner-vaulttoken:latest
+    front_door: true
+    ports:
+      - {container_port: 7422}
+      - {container_port: 22}

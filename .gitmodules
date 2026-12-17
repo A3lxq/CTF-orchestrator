@@ -62,3 +62,99 @@
 	path = boxes-src/domainzero-god-pipeline
 	url = https://github.com/A3lxq/domainzero-god-pipeline.git
 	branch = CTF_BOXES
+[submodule "boxes-src/palimpsest-noob-mvp"]
+	path = boxes-src/palimpsest-noob-mvp
+	url = https://github.com/A3lxq/palimpsest-noob-mvp.git
+	branch = CTF_BOXES
+[submodule "boxes-src/palimpsest-beginner-relaunch"]
+	path = boxes-src/palimpsest-beginner-relaunch
+	url = https://github.com/A3lxq/palimpsest-beginner-relaunch.git
+	branch = CTF_BOXES
+[submodule "boxes-src/palimpsest-intermediate-storefrontrefresh"]
+	path = boxes-src/palimpsest-intermediate-storefrontrefresh
+	url = https://github.com/A3lxq/palimpsest-intermediate-storefrontrefresh.git
+	branch = CTF_BOXES
+[submodule "boxes-src/palimpsest-master-marketplacepivot"]
+	path = boxes-src/palimpsest-master-marketplacepivot
+	url = https://github.com/A3lxq/palimpsest-master-marketplacepivot.git
+	branch = CTF_BOXES
+[submodule "boxes-src/palimpsest-expert-integrationspush"]
+	path = boxes-src/palimpsest-expert-integrationspush
+	url = https://github.com/A3lxq/palimpsest-expert-integrationspush.git
+	branch = CTF_BOXES
+[submodule "boxes-src/palimpsest-legendary-platformrewrite"]
+	path = boxes-src/palimpsest-legendary-platformrewrite
+	url = https://github.com/A3lxq/palimpsest-legendary-platformrewrite.git
+	branch = CTF_BOXES
+[submodule "boxes-src/palimpsest-veteran-identityoverhaul"]
+	path = boxes-src/palimpsest-veteran-identityoverhaul
+	url = https://github.com/A3lxq/palimpsest-veteran-identityoverhaul.git
+	branch = CTF_BOXES
+[submodule "boxes-src/palimpsest-god-production"]
+	path = boxes-src/palimpsest-god-production
+	url = https://github.com/A3lxq/palimpsest-god-production.git
+	branch = CTF_BOXES
+[submodule "boxes-src/fathomline-noob-chartserver"]
+	path = boxes-src/fathomline-noob-chartserver
+	url = https://github.com/A3lxq/fathomline-noob-chartserver.git
+	branch = CTF_BOXES
+[submodule "boxes-src/fathomline-beginner-switchyard"]
+	path = boxes-src/fathomline-beginner-switchyard
+	url = https://github.com/A3lxq/fathomline-beginner-switchyard.git
+	branch = CTF_BOXES
+[submodule "boxes-src/fathomline-intermediate-crewshare"]
+	path = boxes-src/fathomline-intermediate-crewshare
+	url = https://github.com/A3lxq/fathomline-intermediate-crewshare.git
+	branch = CTF_BOXES
+[submodule "boxes-src/fathomline-master-shorerelay"]
+	path = boxes-src/fathomline-master-shorerelay
+	url = https://github.com/A3lxq/fathomline-master-shorerelay.git
+	branch = CTF_BOXES
+[submodule "boxes-src/fathomline-expert-telemetrycache"]
+	path = boxes-src/fathomline-expert-telemetrycache
+	url = https://github.com/A3lxq/fathomline-expert-telemetrycache.git
+	branch = CTF_BOXES
+[submodule "boxes-src/fathomline-legendary-shiptoshore"]
+	path = boxes-src/fathomline-legendary-shiptoshore
+	url = https://github.com/A3lxq/fathomline-legendary-shiptoshore.git
+	branch = CTF_BOXES
+[submodule "boxes-src/fathomline-veteran-incidentcapture"]
+	path = boxes-src/fathomline-veteran-incidentcapture
+	url = https://github.com/A3lxq/fathomline-veteran-incidentcapture.git
+	branch = CTF_BOXES
+[submodule "boxes-src/fathomline-god-engineroom"]
+	path = boxes-src/fathomline-god-engineroom
+	url = https://github.com/A3lxq/fathomline-god-engineroom.git
+	branch = CTF_BOXES
+[submodule "boxes-src/ironveil-noob-fieldlink"]
+	path = boxes-src/ironveil-noob-fieldlink
+	url = https://github.com/A3lxq/ironveil-noob-fieldlink.git
+	branch = CTF_BOXES
+[submodule "boxes-src/ironveil-beginner-vaulttoken"]
+	path = boxes-src/ironveil-beginner-vaulttoken
+	url = https://github.com/A3lxq/ironveil-beginner-vaulttoken.git
+	branch = CTF_BOXES
+[submodule "boxes-src/ironveil-intermediate-keycycle"]
+	path = boxes-src/ironveil-intermediate-keycycle
+	url = https://github.com/A3lxq/ironveil-intermediate-keycycle.git
+	branch = CTF_BOXES
+[submodule "boxes-src/ironveil-master-beacon"]
+	path = boxes-src/ironveil-master-beacon
+	url = https://github.com/A3lxq/ironveil-master-beacon.git
+	branch = CTF_BOXES
+[submodule "boxes-src/ironveil-expert-securemail"]
+	path = boxes-src/ironveil-expert-securemail
+	url = https://github.com/A3lxq/ironveil-expert-securemail.git
+	branch = CTF_BOXES
+[submodule "boxes-src/ironveil-legendary-broadcast"]
+	path = boxes-src/ironveil-legendary-broadcast
+	url = https://github.com/A3lxq/ironveil-legendary-broadcast.git
+	branch = CTF_BOXES
+[submodule "boxes-src/ironveil-veteran-sentinel"]
+	path = boxes-src/ironveil-veteran-sentinel
+	url = https://github.com/A3lxq/ironveil-veteran-sentinel.git
+	branch = CTF_BOXES
+[submodule "boxes-src/ironveil-god-core"]
+	path = boxes-src/ironveil-god-core
+	url = https://github.com/A3lxq/ironveil-god-core.git
+	branch = CTF_BOXES

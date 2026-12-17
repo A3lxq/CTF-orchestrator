@@ -1,0 +1,8 @@
+box_id: palimpsest-master-marketplacepivot
+hosts:
+  - name: palimpsest-master-marketplacepivot
+    image: ctf-boxes/palimpsest-master-marketplacepivot:latest
+    front_door: true
+    ports:
+      - {container_port: 5000}
+      - {container_port: 22}

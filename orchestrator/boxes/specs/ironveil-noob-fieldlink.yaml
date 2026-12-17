@@ -1,0 +1,8 @@
+box_id: ironveil-noob-fieldlink
+hosts:
+  - name: ironveil-noob-fieldlink
+    image: ctf-boxes/ironveil-noob-fieldlink:latest
+    front_door: true
+    ports:
+      - {container_port: 7421}
+      - {container_port: 22}

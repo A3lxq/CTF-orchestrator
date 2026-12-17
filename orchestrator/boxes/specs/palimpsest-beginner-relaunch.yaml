@@ -1,0 +1,8 @@
+box_id: palimpsest-beginner-relaunch
+hosts:
+  - name: palimpsest-beginner-relaunch
+    image: ctf-boxes/palimpsest-beginner-relaunch:latest
+    front_door: true
+    ports:
+      - {container_port: 5000}
+      - {container_port: 22}

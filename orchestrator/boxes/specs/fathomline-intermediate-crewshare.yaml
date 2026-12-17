@@ -1,0 +1,9 @@
+box_id: fathomline-intermediate-crewshare
+hosts:
+  - name: fathomline-intermediate-crewshare
+    image: ctf-boxes/fathomline-intermediate-crewshare:latest
+    front_door: true
+    ports:
+      - {container_port: 445}
+      - {container_port: 139}
+      - {container_port: 22}

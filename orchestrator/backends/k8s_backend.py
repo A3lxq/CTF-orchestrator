@@ -135,6 +135,7 @@ class KubernetesBackend(RuntimeBackend):
         used_node_ports = self._used_node_ports()
         provisioned: list[ProvisionedHost] = []
         front_door_port: int | None = None
+        front_door_protocol = "tcp"
         entry_ports: list[PortBinding] = []
         pasv_actual_range: tuple[int, int] | None = None
 
@@ -167,9 +168,19 @@ class KubernetesBackend(RuntimeBackend):
             if host_spec.front_door:
                 # Prefer port 80 as "the" single entry port when present,
                 # same convention DockerBackend uses, falling back to the
-                # first spec'd port otherwise.
-                preferred = sorted(host_spec.ports, key=lambda p: p.container_port != 80)
+                # first spec'd TCP port, and only falling back further to a
+                # UDP port if that's genuinely all the host has -- a UDP
+                # port can't be meaningfully probed by _wait_for_service
+                # below (a plain TCP connect against a host port Docker/k8s
+                # only ever bound as UDP is refused immediately, forever),
+                # so picking one as "the" entry port would block real,
+                # already-up boxes like fathomline-beginner-switchyard
+                # (SNMP/161) from ever provisioning.
+                preferred = sorted(
+                    host_spec.ports, key=lambda p: (p.container_port != 80, p.protocol.lower() != "tcp")
+                )
                 front_container_port = preferred[0].container_port
+                front_door_protocol = preferred[0].protocol.lower()
                 for p in service.spec.ports:
                     if p.port == front_container_port:
                         front_door_port = p.node_port
@@ -222,8 +233,12 @@ class KubernetesBackend(RuntimeBackend):
         # tighter 30s default -- still threading HostSpec's own override
         # through here too, for consistency and so this doesn't silently
         # diverge from the Docker backend's behavior for some other,
-        # even-slower future box.
-        self._wait_for_service(entry_host, front_door_port, spec.front_door_host.readiness_timeout_seconds)
+        # even-slower future box. Skipped entirely when even the preferred
+        # entry port is UDP (no TCP port on this host at all) -- same
+        # "don't probe what can't be meaningfully probed" reasoning as the
+        # preferred-port selection above.
+        if front_door_protocol == "tcp":
+            self._wait_for_service(entry_host, front_door_port, spec.front_door_host.readiness_timeout_seconds)
 
         return ProvisionResult(
             network_name=namespace,
@@ -426,8 +441,10 @@ class KubernetesBackend(RuntimeBackend):
 
         front_door_port: int | None = None
         entry_ports: list[PortBinding] = []
-        preferred = sorted(front_door.ports, key=lambda p: p.container_port != 80)
+        # Same UDP-aware preference as _provision_sync above.
+        preferred = sorted(front_door.ports, key=lambda p: (p.container_port != 80, p.protocol.lower() != "tcp"))
         front_container_port = preferred[0].container_port
+        front_container_protocol = preferred[0].protocol.lower()
         for p in service.spec.ports:
             if p.port == front_container_port:
                 front_door_port = p.node_port
@@ -445,8 +462,12 @@ class KubernetesBackend(RuntimeBackend):
         entry_host = self._node_public_address()
         # Same readiness probe every other front door on this backend
         # uses, unchanged -- the NodePort is a real bound port on this
-        # real cluster regardless of what's nested behind it.
-        self._wait_for_service(entry_host, front_door_port)
+        # real cluster regardless of what's nested behind it. Skipped for
+        # a UDP entry port, same reasoning as _provision_sync above (no
+        # nested_docker box currently has one, but this stays consistent
+        # with the non-nested path rather than silently diverging).
+        if front_container_protocol == "tcp":
+            self._wait_for_service(entry_host, front_door_port)
 
         return ProvisionResult(
             network_name=namespace,

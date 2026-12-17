@@ -1,0 +1,8 @@
+box_id: fathomline-beginner-switchyard
+hosts:
+  - name: fathomline-beginner-switchyard
+    image: ctf-boxes/fathomline-beginner-switchyard:latest
+    front_door: true
+    ports:
+      - {container_port: 161, protocol: udp}
+      - {container_port: 22}

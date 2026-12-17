@@ -1,0 +1,8 @@
+box_id: ironveil-intermediate-keycycle
+hosts:
+  - name: ironveil-intermediate-keycycle
+    image: ctf-boxes/ironveil-intermediate-keycycle:latest
+    front_door: true
+    ports:
+      - {container_port: 7423}
+      - {container_port: 22}

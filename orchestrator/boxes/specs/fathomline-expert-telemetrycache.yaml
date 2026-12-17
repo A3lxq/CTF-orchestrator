@@ -1,0 +1,8 @@
+box_id: fathomline-expert-telemetrycache
+hosts:
+  - name: fathomline-expert-telemetrycache
+    image: ctf-boxes/fathomline-expert-telemetrycache:latest
+    front_door: true
+    ports:
+      - {container_port: 6379}
+      - {container_port: 22}

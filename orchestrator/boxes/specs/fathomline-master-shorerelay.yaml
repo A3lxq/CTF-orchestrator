@@ -1,0 +1,15 @@
+box_id: fathomline-master-shorerelay
+hosts:
+  - name: fathomline-master-shorerelay
+    image: ctf-boxes/fathomline-master-shorerelay:latest
+    front_door: true
+    ports:
+      - {container_port: 53, protocol: udp}
+      - {container_port: 53, protocol: tcp}
+      - {container_port: 445}
+      - {container_port: 139}
+      - {container_port: 22}
+    # Samba AD/SMB-style services need real boot time (named/samba both
+    # come up fully before the box is reachable) -- same rationale as
+    # domainzero-intermediate-domainedge's own override.
+    readiness_timeout_seconds: 60.0

@@ -186,16 +186,37 @@ class DockerBackend(RuntimeBackend):
                 # Prefer port 80 (HTTP) as "the" single entry port shown to
                 # callers/GZCTF when present -- it's the most meaningful
                 # first point of contact for a player -- falling back to
-                # the first spec'd port otherwise. Every published port is
-                # still returned via `hosts`/hostports and tracked for the
-                # readiness wait below, since boxes like this one need
-                # SSH/FTP reachable too, not just the "entry" one.
-                preferred_order = sorted(host_spec.ports, key=lambda p: p.container_port != 80)
+                # the first spec'd TCP port, and only a UDP one (e.g.
+                # fathomline-beginner-switchyard's SNMP/161) if that's
+                # genuinely all the host has; a UDP port makes for a
+                # meaningless "connect here" display port, same reasoning
+                # as k8s_backend.py's identical preference. Every published
+                # port is still returned via `hosts`/hostports and tracked
+                # for the readiness wait below (minus UDP ones, see the
+                # protocol check just below), since boxes like this one
+                # need SSH/FTP reachable too, not just the "entry" one.
+                preferred_order = sorted(
+                    host_spec.ports, key=lambda p: (p.container_port != 80, p.protocol != "tcp")
+                )
                 for p in preferred_order:
                     bindings = ports.get(f"{p.container_port}/{p.protocol}")
                     if bindings:
                         port_num = int(bindings[0]["HostPort"])
-                        front_door_all_host_ports.append((port_num, p.container_port))
+                        # _wait_for_service/_tcp_probe_attempt below is a TCP
+                        # connect()-based probe (banner-or-GET) -- meaningless
+                        # against a UDP-published port (fathomline-beginner-
+                        # switchyard's SNMP/161, *-master-shorerelay's DNS/53,
+                        # *-legendary-shiptoshore's SIP/5060 and RTP range):
+                        # a bare TCP connect against a host port Docker only
+                        # bound as UDP is refused immediately, every attempt,
+                        # forever, timing out provisioning for a service that
+                        # was actually up the whole time. Same "don't probe
+                        # what can't be meaningfully probed" precedent as
+                        # pasv_range ports (never added here either) -- still
+                        # published and reported in entry_ports, just not
+                        # blocking readiness.
+                        if p.protocol == "tcp":
+                            front_door_all_host_ports.append((port_num, p.container_port))
                         entry_ports.append(
                             PortBinding(
                                 service_name=host_spec.name,

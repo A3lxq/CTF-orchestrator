@@ -1,0 +1,8 @@
+box_id: palimpsest-expert-integrationspush
+hosts:
+  - name: palimpsest-expert-integrationspush
+    image: ctf-boxes/palimpsest-expert-integrationspush:latest
+    front_door: true
+    ports:
+      - {container_port: 5000}
+      - {container_port: 22}

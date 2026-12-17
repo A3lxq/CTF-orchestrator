@@ -1,0 +1,7 @@
+box_id: fathomline-veteran-incidentcapture
+hosts:
+  - name: fathomline-veteran-incidentcapture
+    image: ctf-boxes/fathomline-veteran-incidentcapture:latest
+    front_door: true
+    ports:
+      - {container_port: 5000}

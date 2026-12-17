@@ -1,0 +1,8 @@
+box_id: ironveil-legendary-broadcast
+hosts:
+  - name: ironveil-legendary-broadcast
+    image: ctf-boxes/ironveil-legendary-broadcast:latest
+    front_door: true
+    ports:
+      - {container_port: 7443}
+      - {container_port: 22}

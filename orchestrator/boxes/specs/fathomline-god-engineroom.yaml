@@ -1,0 +1,8 @@
+box_id: fathomline-god-engineroom
+hosts:
+  - name: fathomline-god-engineroom
+    image: ctf-boxes/fathomline-god-engineroom:latest
+    front_door: true
+    ports:
+      - {container_port: 502}
+      - {container_port: 8080}
