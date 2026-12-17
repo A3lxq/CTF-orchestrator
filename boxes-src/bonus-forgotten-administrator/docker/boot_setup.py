@@ -16,7 +16,7 @@ import tarfile
 import tempfile
 from pathlib import Path
 
-sys.path.insert(0, "/opt/shared")
+sys.path.insert(0, "/opt/tools")
 import flagcrypto  # noqa: E402
 from generate_flags import flag_for  # noqa: E402
 

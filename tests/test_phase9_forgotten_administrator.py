@@ -73,7 +73,7 @@ def _decrypt_on_box(host: str, port: int, password_for_crypto: str, remote_enc_p
     over SSH as `admin` -- for root-only files, via the same cron
     privesc every real player uses (see _escalate_to_root), not a
     shortcut."""
-    inner = f"/opt/venv/bin/python3 /opt/shared/flagcrypto.py decrypt {password_for_crypto!r} {remote_enc_path} -"
+    inner = f"python3 /opt/tools/flagcrypto.py decrypt {password_for_crypto!r} {remote_enc_path} -"
     command = f'/tmp/rootbash -p -c "{inner}"' if as_root else inner
     result = _ssh(host, port, "admin", ADMIN_SSH_PASSWORD, command)
     assert result.returncode == 0, f"decrypt of {remote_enc_path} failed: {result.stderr}"

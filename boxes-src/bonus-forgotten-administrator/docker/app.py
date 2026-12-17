@@ -14,7 +14,7 @@ from pathlib import Path
 
 from flask import Flask, Response, redirect, render_template, request, send_file, session, url_for
 
-sys.path.insert(0, "/opt/shared")
+sys.path.insert(0, "/opt/tools")
 from generate_flags import flag_for  # noqa: E402
 
 SECRET = os.environ["CTF_SECRET"]
@@ -138,7 +138,7 @@ def materials_index():
 
 @app.route("/materials/tools/flagcrypto.py")
 def flagcrypto_tool():
-    return send_file("/opt/shared/flagcrypto.py")
+    return send_file("/opt/tools/flagcrypto.py")
 
 
 @app.route("/materials/metadata/<path:filename>")
