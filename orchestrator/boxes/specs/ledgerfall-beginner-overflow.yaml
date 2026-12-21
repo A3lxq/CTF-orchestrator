@@ -1,0 +1,9 @@
+box_id: ledgerfall-beginner-overflow
+hosts:
+  - name: ledgerfall-beginner-overflow
+    image: ctf-boxes/ledgerfall-beginner-overflow:latest
+    front_door: true
+    ports:
+      - {container_port: 8545}
+      - {container_port: 8547}
+      - {container_port: 22}

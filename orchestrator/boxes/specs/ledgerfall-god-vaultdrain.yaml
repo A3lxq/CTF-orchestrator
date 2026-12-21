@@ -1,0 +1,9 @@
+box_id: ledgerfall-god-vaultdrain
+hosts:
+  - name: ledgerfall-god-vaultdrain
+    image: ctf-boxes/ledgerfall-god-vaultdrain:latest
+    front_door: true
+    ports:
+      - {container_port: 8545}
+      - {container_port: 8547}
+      - {container_port: 22}

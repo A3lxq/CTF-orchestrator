@@ -1,0 +1,9 @@
+box_id: ledgerfall-master-accesscontrol
+hosts:
+  - name: ledgerfall-master-accesscontrol
+    image: ctf-boxes/ledgerfall-master-accesscontrol:latest
+    front_door: true
+    ports:
+      - {container_port: 8545}
+      - {container_port: 8547}
+      - {container_port: 22}

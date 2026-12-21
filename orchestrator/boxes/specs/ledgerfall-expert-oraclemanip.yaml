@@ -1,0 +1,9 @@
+box_id: ledgerfall-expert-oraclemanip
+hosts:
+  - name: ledgerfall-expert-oraclemanip
+    image: ctf-boxes/ledgerfall-expert-oraclemanip:latest
+    front_door: true
+    ports:
+      - {container_port: 8545}
+      - {container_port: 8547}
+      - {container_port: 22}

@@ -236,3 +236,15 @@
 	path = boxes-src/ledgerfall-noob-txorigin
 	url = https://github.com/A3lxq/ledgerfall-noob-txorigin.git
 	branch = CTF_BOXES
+[submodule "boxes-src/ledgerfall-intermediate-reentrancy"]
+	path = boxes-src/ledgerfall-intermediate-reentrancy
+	url = https://github.com/A3lxq/ledgerfall-intermediate-reentrancy.git
+	branch = CTF_BOXES
+[submodule "boxes-src/ledgerfall-beginner-overflow"]
+	path = boxes-src/ledgerfall-beginner-overflow
+	url = https://github.com/A3lxq/ledgerfall-beginner-overflow.git
+	branch = CTF_BOXES
+[submodule "boxes-src/ledgerfall-veteran-delegateslot"]
+	path = boxes-src/ledgerfall-veteran-delegateslot
+	url = https://github.com/A3lxq/ledgerfall-veteran-delegateslot.git
+	branch = CTF_BOXES

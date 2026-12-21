@@ -1,0 +1,9 @@
+box_id: ledgerfall-veteran-delegateslot
+hosts:
+  - name: ledgerfall-veteran-delegateslot
+    image: ctf-boxes/ledgerfall-veteran-delegateslot:latest
+    front_door: true
+    ports:
+      - {container_port: 8545}
+      - {container_port: 8547}
+      - {container_port: 22}

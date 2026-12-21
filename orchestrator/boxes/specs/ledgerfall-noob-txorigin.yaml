@@ -1,0 +1,9 @@
+box_id: ledgerfall-noob-txorigin
+hosts:
+  - name: ledgerfall-noob-txorigin
+    image: ctf-boxes/ledgerfall-noob-txorigin:latest
+    front_door: true
+    ports:
+      - {container_port: 8545}
+      - {container_port: 8547}
+      - {container_port: 22}
