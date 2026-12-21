@@ -1,0 +1,7 @@
+box_id: farwatch-beginner-sqlialert
+hosts:
+  - name: farwatch-beginner-sqlialert
+    image: ctf-boxes/farwatch-beginner-sqlialert:latest
+    front_door: true
+    ports:
+      - {container_port: 5000}

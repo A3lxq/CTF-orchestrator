@@ -202,3 +202,33 @@
 	path = boxes-src/pocketglass-god-rootchain
 	url = https://github.com/A3lxq/pocketglass-god-rootchain.git
 	branch = CTF_BOXES
+[submodule "boxes-src/farwatch-veteran-tunnelwatch"]
+	path = boxes-src/farwatch-veteran-tunnelwatch
+	url = https://github.com/A3lxq/farwatch-veteran-tunnelwatch.git
+[submodule "boxes-src/farwatch-master-ruletune"]
+	path = boxes-src/farwatch-master-ruletune
+	url = https://github.com/A3lxq/farwatch-master-ruletune.git
+[submodule "boxes-src/farwatch-expert-lateralwatch"]
+	path = boxes-src/farwatch-expert-lateralwatch
+	url = https://github.com/A3lxq/farwatch-expert-lateralwatch.git
+[submodule "boxes-src/farwatch-legendary-alertqueue"]
+	path = boxes-src/farwatch-legendary-alertqueue
+	url = https://github.com/A3lxq/farwatch-legendary-alertqueue.git
+[submodule "boxes-src/farwatch-beginner-sqlialert"]
+	path = boxes-src/farwatch-beginner-sqlialert
+	url = https://github.com/A3lxq/farwatch-beginner-sqlialert.git
+[submodule "boxes-src/farwatch-intermediate-sprayalert"]
+	path = boxes-src/farwatch-intermediate-sprayalert
+	url = https://github.com/A3lxq/farwatch-intermediate-sprayalert.git
+[submodule "boxes-src/crateline-beginner-lockbypass"]
+	path = boxes-src/crateline-beginner-lockbypass
+	url = https://github.com/A3lxq/crateline-beginner-lockbypass.git
+	branch = CTF_BOXES
+[submodule "boxes-src/crateline-intermediate-typosquat"]
+	path = boxes-src/crateline-intermediate-typosquat
+	url = https://github.com/A3lxq/crateline-intermediate-typosquat.git
+	branch = CTF_BOXES
+[submodule "boxes-src/crateline-veteran-pipelineinject"]
+	path = boxes-src/crateline-veteran-pipelineinject
+	url = https://github.com/A3lxq/crateline-veteran-pipelineinject.git
+	branch = CTF_BOXES
