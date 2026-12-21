@@ -1,0 +1,7 @@
+box_id: farwatch-noob-scanalert
+hosts:
+  - name: farwatch-noob-scanalert
+    image: ctf-boxes/farwatch-noob-scanalert:latest
+    front_door: true
+    ports:
+      - {container_port: 5000}

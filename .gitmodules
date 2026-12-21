@@ -158,3 +158,9 @@
 	path = boxes-src/ironveil-god-core
 	url = https://github.com/A3lxq/ironveil-god-core.git
 	branch = CTF_BOXES
+[submodule "boxes-src/crateline-noob-confusion"]
+	path = boxes-src/crateline-noob-confusion
+	url = https://github.com/A3lxq/crateline-noob-confusion.git
+[submodule "boxes-src/farwatch-noob-scanalert"]
+	path = boxes-src/farwatch-noob-scanalert
+	url = https://github.com/A3lxq/farwatch-noob-scanalert.git
