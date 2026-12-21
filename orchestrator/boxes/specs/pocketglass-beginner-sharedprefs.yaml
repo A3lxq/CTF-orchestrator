@@ -1,0 +1,7 @@
+box_id: pocketglass-beginner-sharedprefs
+hosts:
+  - name: pocketglass-beginner-sharedprefs
+    image: ctf-boxes/pocketglass-beginner-sharedprefs:latest
+    front_door: true
+    ports:
+      - {container_port: 5000}

@@ -1,0 +1,7 @@
+box_id: pocketglass-intermediate-idorapi
+hosts:
+  - name: pocketglass-intermediate-idorapi
+    image: ctf-boxes/pocketglass-intermediate-idorapi:latest
+    front_door: true
+    ports:
+      - {container_port: 5000}

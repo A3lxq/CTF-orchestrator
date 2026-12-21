@@ -1,0 +1,7 @@
+box_id: pocketglass-legendary-walletflow
+hosts:
+  - name: pocketglass-legendary-walletflow
+    image: ctf-boxes/pocketglass-legendary-walletflow:latest
+    front_door: true
+    ports:
+      - {container_port: 5000}

@@ -170,3 +170,35 @@
 [submodule "boxes-src/bonus-winlogin-bypass"]
 	path = boxes-src/bonus-winlogin-bypass
 	url = https://github.com/A3lxq/bonus-winlogin-bypass.git
+[submodule "boxes-src/pocketglass-noob-firstboot"]
+	path = boxes-src/pocketglass-noob-firstboot
+	url = https://github.com/A3lxq/pocketglass-noob-firstboot.git
+	branch = CTF_BOXES
+[submodule "boxes-src/pocketglass-beginner-sharedprefs"]
+	path = boxes-src/pocketglass-beginner-sharedprefs
+	url = https://github.com/A3lxq/pocketglass-beginner-sharedprefs.git
+	branch = CTF_BOXES
+[submodule "boxes-src/pocketglass-intermediate-idorapi"]
+	path = boxes-src/pocketglass-intermediate-idorapi
+	url = https://github.com/A3lxq/pocketglass-intermediate-idorapi.git
+	branch = CTF_BOXES
+[submodule "boxes-src/pocketglass-veteran-deeplink"]
+	path = boxes-src/pocketglass-veteran-deeplink
+	url = https://github.com/A3lxq/pocketglass-veteran-deeplink.git
+	branch = CTF_BOXES
+[submodule "boxes-src/pocketglass-master-pinbreak"]
+	path = boxes-src/pocketglass-master-pinbreak
+	url = https://github.com/A3lxq/pocketglass-master-pinbreak.git
+	branch = CTF_BOXES
+[submodule "boxes-src/pocketglass-expert-nativelib"]
+	path = boxes-src/pocketglass-expert-nativelib
+	url = https://github.com/A3lxq/pocketglass-expert-nativelib.git
+	branch = CTF_BOXES
+[submodule "boxes-src/pocketglass-legendary-walletflow"]
+	path = boxes-src/pocketglass-legendary-walletflow
+	url = https://github.com/A3lxq/pocketglass-legendary-walletflow.git
+	branch = CTF_BOXES
+[submodule "boxes-src/pocketglass-god-rootchain"]
+	path = boxes-src/pocketglass-god-rootchain
+	url = https://github.com/A3lxq/pocketglass-god-rootchain.git
+	branch = CTF_BOXES

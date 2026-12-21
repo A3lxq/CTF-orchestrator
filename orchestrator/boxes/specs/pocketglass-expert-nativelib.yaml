@@ -1,0 +1,7 @@
+box_id: pocketglass-expert-nativelib
+hosts:
+  - name: pocketglass-expert-nativelib
+    image: ctf-boxes/pocketglass-expert-nativelib:latest
+    front_door: true
+    ports:
+      - {container_port: 5000}
