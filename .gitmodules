@@ -232,3 +232,7 @@
 	path = boxes-src/crateline-veteran-pipelineinject
 	url = https://github.com/A3lxq/crateline-veteran-pipelineinject.git
 	branch = CTF_BOXES
+[submodule "boxes-src/ledgerfall-noob-txorigin"]
+	path = boxes-src/ledgerfall-noob-txorigin
+	url = https://github.com/A3lxq/ledgerfall-noob-txorigin.git
+	branch = CTF_BOXES
