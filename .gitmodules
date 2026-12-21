@@ -164,3 +164,9 @@
 [submodule "boxes-src/farwatch-noob-scanalert"]
 	path = boxes-src/farwatch-noob-scanalert
 	url = https://github.com/A3lxq/farwatch-noob-scanalert.git
+[submodule "boxes-src/bonus-phpshell-gateway"]
+	path = boxes-src/bonus-phpshell-gateway
+	url = https://github.com/A3lxq/bonus-phpshell-gateway.git
+[submodule "boxes-src/bonus-winlogin-bypass"]
+	path = boxes-src/bonus-winlogin-bypass
+	url = https://github.com/A3lxq/bonus-winlogin-bypass.git
