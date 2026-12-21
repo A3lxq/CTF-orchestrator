@@ -29,6 +29,12 @@ PORT_POOL_START = int(os.environ.get("ORCHESTRATOR_PORT_POOL_START", "20000"))
 PORT_POOL_END = int(os.environ.get("ORCHESTRATOR_PORT_POOL_END", "29999"))
 DEFAULT_TTL_MINUTES = int(os.environ.get("ORCHESTRATOR_DEFAULT_TTL_MINUTES", "120"))
 REAPER_INTERVAL_SECONDS = int(os.environ.get("ORCHESTRATOR_REAPER_INTERVAL_SECONDS", "60"))
+# How often container_sweep checks real Docker state against the DB, and
+# how old an unmatched "ctf-"-prefixed container must be before it's
+# considered orphaned rather than still mid-provision. See
+# container_sweep.py's own docstring for why the grace period exists.
+CONTAINER_SWEEP_INTERVAL_SECONDS = int(os.environ.get("ORCHESTRATOR_CONTAINER_SWEEP_INTERVAL_SECONDS", "300"))
+CONTAINER_SWEEP_GRACE_SECONDS = int(os.environ.get("ORCHESTRATOR_CONTAINER_SWEEP_GRACE_SECONDS", "600"))
 AUTH_BEARER_TOKEN = os.environ.get("ORCHESTRATOR_AUTH_TOKEN")  # None disables auth check (dev only)
 # Caps non-DESTROYED instances per team_id, enforced in api/instances.py's
 # create_instance (only on a genuinely NEW instance -- the idempotent
