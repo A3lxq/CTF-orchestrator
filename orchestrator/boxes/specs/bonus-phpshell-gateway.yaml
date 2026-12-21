@@ -1,0 +1,7 @@
+box_id: bonus-phpshell-gateway
+hosts:
+  - name: bonus-phpshell-gateway
+    image: ctf-boxes/bonus-phpshell-gateway:latest
+    front_door: true
+    ports:
+      - {container_port: 80}

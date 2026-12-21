@@ -162,6 +162,18 @@ class BoxSpec:
     nested_docker: NestedDockerSpec | None = None
     k8s_secret_exposure: K8sSecretExposureSpec | None = None
     k8s_rbac_privesc: K8sRbacPrivescSpec | None = None
+    # True only for a box whose entire design has no containerizable (or
+    # k8s-pod-able) equivalent at all -- currently just
+    # bonus-winlogin-bypass, whose headline technique is bypassing a
+    # Windows GUI login screen, which simply doesn't exist inside a
+    # container. Unlike kubernetes_only (which picks a backend), this
+    # rejects every live-provisioning backend: there's no orchestrator-
+    # hosted instance for this box, period. Players get it only via the
+    # box's own GitHub release OVA, run locally. `hosts` is still
+    # required to satisfy BoxSpec's own front_door invariant and keep the
+    # registry/catalog code path uniform, but no backend is ever asked to
+    # actually provision it.
+    vm_only: bool = False
 
     @property
     def is_multi_host(self) -> bool:
@@ -238,6 +250,7 @@ def load_spec(path: str) -> BoxSpec:
         nested_docker=_parse_nested_docker(raw.get("nested_docker")),
         k8s_secret_exposure=_parse_k8s_secret_exposure(raw.get("k8s_secret_exposure")),
         k8s_rbac_privesc=_parse_k8s_rbac_privesc(raw.get("k8s_rbac_privesc")),
+        vm_only=bool(raw.get("vm_only", False)),
     )
     if not any(h.front_door for h in spec.hosts):
         raise ValueError(f"box {spec.box_id} spec has no front_door host")

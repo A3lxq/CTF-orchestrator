@@ -1,0 +1,16 @@
+# VM-only -- there is no containerized equivalent of bypassing a
+# Windows GUI login screen. Every backend request for this box is
+# rejected at the API layer via BoxSpec.vm_only (see
+# orchestrator/api/instances.py and orchestrator/boxes/registry.py).
+# `hosts` below is a placeholder only, to satisfy BoxSpec's own
+# front_door invariant -- no backend is ever asked to actually
+# provision it. Players get this box only via its own GitHub release
+# OVA, run locally.
+box_id: bonus-winlogin-bypass
+vm_only: true
+hosts:
+  - name: bonus-winlogin-bypass
+    image: unused/vm-only
+    front_door: true
+    ports:
+      - {container_port: 1}

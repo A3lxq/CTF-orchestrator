@@ -117,6 +117,21 @@ async def create_instance(req: CreateInstanceRequest):
                 detail=f"box {req.box_id!r} only supports the kubernetes backend",
             )
 
+        # BoxSpec.vm_only boxes (currently just bonus-winlogin-bypass)
+        # have no live-provisionable backend at all -- there's no
+        # containerized/pod equivalent of their headline technique.
+        # Reject every backend cleanly here rather than letting the
+        # Docker/Kubernetes backend fail deep inside provisioning.
+        if spec.vm_only:
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    f"box {req.box_id!r} is VM-only -- there is no orchestrator-hosted "
+                    "instance for this box. Download the OVA from its own GitHub "
+                    "release and run it locally instead."
+                ),
+            )
+
         ttl = req.ttl_minutes or config.DEFAULT_TTL_MINUTES
         instance = Instance(
             team_id=req.team_id,
