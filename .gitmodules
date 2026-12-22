@@ -264,3 +264,6 @@
 	path = boxes-src/crateline-god-fullpipeline
 	url = https://github.com/A3lxq/crateline-god-fullpipeline.git
 	branch = CTF_BOXES
+[submodule "boxes-src/farwatch-god-fullincident"]
+	path = boxes-src/farwatch-god-fullincident
+	url = https://github.com/A3lxq/farwatch-god-fullincident.git
