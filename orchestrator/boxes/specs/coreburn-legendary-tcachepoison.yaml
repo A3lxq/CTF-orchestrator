@@ -1,0 +1,8 @@
+box_id: coreburn-legendary-tcachepoison
+hosts:
+  - name: coreburn-legendary-tcachepoison
+    image: ctf-boxes/coreburn-legendary-tcachepoison:latest
+    front_door: true
+    ports:
+      - {container_port: 7607}
+      - {container_port: 7707}

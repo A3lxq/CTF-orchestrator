@@ -339,3 +339,7 @@
 	path = boxes-src/coreburn-expert-useafterfree
 	url = https://github.com/A3lxq/coreburn-expert-useafterfree.git
 	branch = CTF_BOXES
+[submodule "boxes-src/coreburn-legendary-tcachepoison"]
+	path = boxes-src/coreburn-legendary-tcachepoison
+	url = https://github.com/A3lxq/coreburn-legendary-tcachepoison.git
+	branch = CTF_BOXES
