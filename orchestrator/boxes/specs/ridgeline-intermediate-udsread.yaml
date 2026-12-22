@@ -1,0 +1,8 @@
+box_id: ridgeline-intermediate-udsread
+hosts:
+  - name: headunit
+    image: ctf-boxes/ridgeline-intermediate-udsread:latest
+    front_door: true
+    extra_capabilities: [NET_ADMIN]
+    ports:
+      - {container_port: 22}

@@ -1,0 +1,17 @@
+box_id: ridgeline-legendary-gatewaybypass
+hosts:
+  - name: headunit
+    image: ctf-boxes/ridgeline-legendary-gatewaybypass-headunit:latest
+    front_door: true
+    extra_capabilities: [NET_ADMIN]
+    ports:
+      - {container_port: 22}
+  - name: gateway
+    image: ctf-boxes/ridgeline-legendary-gatewaybypass-gateway:latest
+    front_door: false
+    extra_capabilities: [NET_ADMIN]
+    # Unused by DockerBackend for internal-only hosts (intra-bridge traffic
+    # needs no explicit publish), but required by KubernetesBackend -- a
+    # Service routes only the ports it's told about.
+    ports:
+      - {container_port: 9500}

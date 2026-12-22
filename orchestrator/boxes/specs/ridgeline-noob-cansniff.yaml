@@ -1,0 +1,8 @@
+box_id: ridgeline-noob-cansniff
+hosts:
+  - name: headunit
+    image: ctf-boxes/ridgeline-noob-cansniff:latest
+    front_door: true
+    extra_capabilities: [NET_ADMIN]
+    ports:
+      - {container_port: 22}
