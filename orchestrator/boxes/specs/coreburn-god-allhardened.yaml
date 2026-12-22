@@ -1,0 +1,8 @@
+box_id: coreburn-god-allhardened
+hosts:
+  - name: coreburn-god-allhardened
+    image: ctf-boxes/coreburn-god-allhardened:latest
+    front_door: true
+    ports:
+      - {container_port: 7608}
+      - {container_port: 7708}
