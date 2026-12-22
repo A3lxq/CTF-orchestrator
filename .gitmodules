@@ -299,3 +299,19 @@
 	path = boxes-src/ridgeline-god-enginestart
 	url = https://github.com/A3lxq/ridgeline-god-enginestart.git
 	branch = CTF_BOXES
+[submodule "boxes-src/ledgerfall-master-accesscontrol"]
+	path = boxes-src/ledgerfall-master-accesscontrol
+	url = https://github.com/A3lxq/ledgerfall-master-accesscontrol.git
+	branch = CTF_BOXES
+[submodule "boxes-src/ledgerfall-expert-oraclemanip"]
+	path = boxes-src/ledgerfall-expert-oraclemanip
+	url = https://github.com/A3lxq/ledgerfall-expert-oraclemanip.git
+	branch = CTF_BOXES
+[submodule "boxes-src/ledgerfall-legendary-sigreplay"]
+	path = boxes-src/ledgerfall-legendary-sigreplay
+	url = https://github.com/A3lxq/ledgerfall-legendary-sigreplay.git
+	branch = CTF_BOXES
+[submodule "boxes-src/ledgerfall-god-vaultdrain"]
+	path = boxes-src/ledgerfall-god-vaultdrain
+	url = https://github.com/A3lxq/ledgerfall-god-vaultdrain.git
+	branch = CTF_BOXES
