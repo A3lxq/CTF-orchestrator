@@ -248,3 +248,19 @@
 	path = boxes-src/ledgerfall-veteran-delegateslot
 	url = https://github.com/A3lxq/ledgerfall-veteran-delegateslot.git
 	branch = CTF_BOXES
+[submodule "boxes-src/crateline-master-sbomgap"]
+	path = boxes-src/crateline-master-sbomgap
+	url = https://github.com/A3lxq/crateline-master-sbomgap.git
+	branch = CTF_BOXES
+[submodule "boxes-src/crateline-expert-cachepoison"]
+	path = boxes-src/crateline-expert-cachepoison
+	url = https://github.com/A3lxq/crateline-expert-cachepoison.git
+	branch = CTF_BOXES
+[submodule "boxes-src/crateline-legendary-signforge"]
+	path = boxes-src/crateline-legendary-signforge
+	url = https://github.com/A3lxq/crateline-legendary-signforge.git
+	branch = CTF_BOXES
+[submodule "boxes-src/crateline-god-fullpipeline"]
+	path = boxes-src/crateline-god-fullpipeline
+	url = https://github.com/A3lxq/crateline-god-fullpipeline.git
+	branch = CTF_BOXES
