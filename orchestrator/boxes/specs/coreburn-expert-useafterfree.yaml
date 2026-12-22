@@ -1,0 +1,8 @@
+box_id: coreburn-expert-useafterfree
+hosts:
+  - name: coreburn-expert-useafterfree
+    image: ctf-boxes/coreburn-expert-useafterfree:latest
+    front_door: true
+    ports:
+      - {container_port: 7606}
+      - {container_port: 7706}
