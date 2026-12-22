@@ -327,3 +327,7 @@
 	path = boxes-src/coreburn-intermediate-formatleak
 	url = https://github.com/A3lxq/coreburn-intermediate-formatleak.git
 	branch = CTF_BOXES
+[submodule "boxes-src/coreburn-veteran-infoleak"]
+	path = boxes-src/coreburn-veteran-infoleak
+	url = https://github.com/A3lxq/coreburn-veteran-infoleak.git
+	branch = CTF_BOXES
