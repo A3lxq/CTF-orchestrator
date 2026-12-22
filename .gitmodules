@@ -323,3 +323,7 @@
 	path = boxes-src/coreburn-beginner-retlibc
 	url = https://github.com/A3lxq/coreburn-beginner-retlibc.git
 	branch = CTF_BOXES
+[submodule "boxes-src/coreburn-intermediate-formatleak"]
+	path = boxes-src/coreburn-intermediate-formatleak
+	url = https://github.com/A3lxq/coreburn-intermediate-formatleak.git
+	branch = CTF_BOXES

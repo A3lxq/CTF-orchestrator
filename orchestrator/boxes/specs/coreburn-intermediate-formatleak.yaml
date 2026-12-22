@@ -1,0 +1,8 @@
+box_id: coreburn-intermediate-formatleak
+hosts:
+  - name: coreburn-intermediate-formatleak
+    image: ctf-boxes/coreburn-intermediate-formatleak:latest
+    front_door: true
+    ports:
+      - {container_port: 7603}
+      - {container_port: 7703}
