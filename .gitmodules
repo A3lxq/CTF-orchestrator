@@ -375,3 +375,7 @@
 	path = boxes-src/afterimage-legendary-timeline
 	url = https://github.com/A3lxq/afterimage-legendary-timeline.git
 	branch = CTF_BOXES
+[submodule "boxes-src/afterimage-god-fullcase"]
+	path = boxes-src/afterimage-god-fullcase
+	url = https://github.com/A3lxq/afterimage-god-fullcase.git
+	branch = CTF_BOXES
