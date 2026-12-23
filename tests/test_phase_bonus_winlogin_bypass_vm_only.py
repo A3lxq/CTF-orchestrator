@@ -3,8 +3,8 @@ repo's README for why: there is no containerized equivalent of
 bypassing a Windows GUI login screen). This test covers only the
 orchestrator-side wiring added for it -- BoxSpec.vm_only, enforced at
 the API layer in orchestrator/api/instances.py -- not the box's own
-flag chain, since the box itself has not yet been built or verified
-against a real Windows install (see its README's "Known status").
+flag chain, which is built and independently verified against a real
+Windows install; see its own repo's README and LIVE-WALKTHROUGH.md.
 
 Unlike BoxSpec.kubernetes_only (which rejects exactly one backend),
 vm_only must reject EVERY backend request for this box_id -- there is
