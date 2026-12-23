@@ -371,3 +371,7 @@
 	path = boxes-src/afterimage-master-memdump
 	url = https://github.com/A3lxq/afterimage-master-memdump.git
 	branch = CTF_BOXES
+[submodule "boxes-src/afterimage-legendary-timeline"]
+	path = boxes-src/afterimage-legendary-timeline
+	url = https://github.com/A3lxq/afterimage-legendary-timeline.git
+	branch = CTF_BOXES
