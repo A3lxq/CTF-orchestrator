@@ -367,3 +367,7 @@
 	path = boxes-src/afterimage-expert-malwaretriage
 	url = https://github.com/A3lxq/afterimage-expert-malwaretriage.git
 	branch = CTF_BOXES
+[submodule "boxes-src/afterimage-master-memdump"]
+	path = boxes-src/afterimage-master-memdump
+	url = https://github.com/A3lxq/afterimage-master-memdump.git
+	branch = CTF_BOXES
