@@ -355,3 +355,11 @@
 	path = boxes-src/afterimage-beginner-browserprint
 	url = https://github.com/A3lxq/afterimage-beginner-browserprint.git
 	branch = CTF_BOXES
+[submodule "boxes-src/afterimage-intermediate-eventlog"]
+	path = boxes-src/afterimage-intermediate-eventlog
+	url = https://github.com/A3lxq/afterimage-intermediate-eventlog.git
+	branch = CTF_BOXES
+[submodule "boxes-src/afterimage-veteran-authlog"]
+	path = boxes-src/afterimage-veteran-authlog
+	url = https://github.com/A3lxq/afterimage-veteran-authlog.git
+	branch = CTF_BOXES

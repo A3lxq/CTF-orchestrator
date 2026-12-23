@@ -1,0 +1,7 @@
+box_id: afterimage-intermediate-eventlog
+hosts:
+  - name: afterimage-intermediate-eventlog
+    image: ctf-boxes/afterimage-intermediate-eventlog:latest
+    front_door: true
+    ports:
+      - {container_port: 5000}
