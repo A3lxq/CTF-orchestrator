@@ -351,3 +351,7 @@
 	path = boxes-src/afterimage-noob-slackspace
 	url = https://github.com/A3lxq/afterimage-noob-slackspace.git
 	branch = CTF_BOXES
+[submodule "boxes-src/afterimage-beginner-browserprint"]
+	path = boxes-src/afterimage-beginner-browserprint
+	url = https://github.com/A3lxq/afterimage-beginner-browserprint.git
+	branch = CTF_BOXES
