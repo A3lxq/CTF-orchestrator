@@ -347,3 +347,7 @@
 	path = boxes-src/coreburn-god-allhardened
 	url = https://github.com/A3lxq/coreburn-god-allhardened.git
 	branch = CTF_BOXES
+[submodule "boxes-src/afterimage-noob-slackspace"]
+	path = boxes-src/afterimage-noob-slackspace
+	url = https://github.com/A3lxq/afterimage-noob-slackspace.git
+	branch = CTF_BOXES
