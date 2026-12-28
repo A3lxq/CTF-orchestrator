@@ -229,7 +229,14 @@ async def renew_instance(instance_id: str, req: RenewInstanceRequest):
             raise HTTPException(status_code=404, detail="instance not found")
         if instance.status == InstanceStatus.DESTROYED:
             raise HTTPException(status_code=409, detail="instance already destroyed")
-        instance.expires_at = instance.expires_at + timedelta(minutes=req.extra_minutes)
+        max_expires_at = instance.created_at + timedelta(minutes=config.MAX_INSTANCE_LIFETIME_MINUTES)
+        requested_expires_at = instance.expires_at + timedelta(minutes=req.extra_minutes)
+        if requested_expires_at > max_expires_at:
+            raise HTTPException(
+                status_code=409,
+                detail=f"renewal would exceed the max instance lifetime ({config.MAX_INSTANCE_LIFETIME_MINUTES} minutes from creation)",
+            )
+        instance.expires_at = requested_expires_at
         session.commit()
         session.refresh(instance)
         return _to_response(instance)

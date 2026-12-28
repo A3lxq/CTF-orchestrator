@@ -55,6 +55,14 @@ if APP_ENV != "development" and not AUTH_BEARER_TOKEN:
 # Load-bearing now that ctf-platform's self-registration is open to anyone:
 # a single anonymous signup can otherwise request all 8 boxes with no limit.
 MAX_INSTANCES_PER_TEAM = int(os.environ.get("ORCHESTRATOR_MAX_INSTANCES_PER_TEAM", "4"))
+# renew_instance only ever adds to expires_at, with no upper bound of its
+# own (confirmed: 30 renew calls at the per-call max pushed a real
+# instance's expiry a full month out) -- cap total lifetime from
+# created_at here, since the orchestrator has no concept of "game" to
+# anchor a smarter per-event limit to. A week comfortably outlasts any
+# single CTF event this platform runs while still bounding worst-case
+# abuse (a forgotten or scripted renew loop) to something finite.
+MAX_INSTANCE_LIFETIME_MINUTES = int(os.environ.get("ORCHESTRATOR_MAX_INSTANCE_LIFETIME_MINUTES", "10080"))
 SPECS_DIR = os.environ.get(
     "ORCHESTRATOR_SPECS_DIR",
     os.path.join(os.path.dirname(__file__), "boxes", "specs"),
