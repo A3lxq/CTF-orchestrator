@@ -1063,6 +1063,20 @@ class KubernetesBackend(RuntimeBackend):
         # NetworkPolicy inside it automatically, mirroring how the Docker
         # backend removes every container then both networks explicitly
         # (there, nothing does that cleanup for it).
+        #
+        # network_name can still be empty here: it's only assigned once
+        # _provision_sync gets far enough to create the namespace (see
+        # cleanup_failed_provision's own comment), so an instance whose
+        # provision attempt died before that point (e.g. the backend
+        # itself failed to construct) never has one. Calling
+        # delete_namespace('') doesn't 404 -- the client routes an empty
+        # name to the collection endpoint, which doesn't support DELETE,
+        # so the real API server returns 405 instead (confirmed directly
+        # against this cluster) -- an error the reaper can never recover
+        # from by retrying. There is no namespace to delete in that case,
+        # so treat it the same as an already-destroyed 404.
+        if not instance.network_name:
+            return
         try:
             self._core.delete_namespace(instance.network_name)
         except ApiException as e:

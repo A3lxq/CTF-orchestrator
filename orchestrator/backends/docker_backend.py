@@ -750,6 +750,17 @@ exit 1
         await asyncio.to_thread(self._destroy_sync, instance)
 
     def _destroy_sync(self, instance: Instance) -> None:
+        # network_name (like every host's container_ref) is only assigned
+        # once _provision_sync gets far enough to actually create it --
+        # an instance whose provision attempt died before that point
+        # (e.g. the backend's own init, or an earlier step) has neither,
+        # and self._client.networks.get('') raises NullResource, not
+        # NotFound (confirmed: NullResource is a ValueError/
+        # DockerException, not an APIError the below already catches) --
+        # an error the reaper can never recover from by retrying. There
+        # is nothing to tear down in that case.
+        if not instance.network_name:
+            return
         # For a nested-docker box, force-removing the one outer container
         # below tears down its entire nested daemon (all nested containers,
         # networks, volumes) as part of removing that container's own
