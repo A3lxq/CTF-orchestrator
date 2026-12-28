@@ -36,7 +36,10 @@ containers — proven via live checks, not mocks: cross-team network
 isolation (a live in-container connection attempt, not just config
 inspection), idempotent `POST /instances` on `(team_id, box_id)`, and
 `DELETE /instances/{id}` that actually tears down every container/
-network/volume, not just a DB row.
+network/volume, not just a DB row. `POST /instances/{id}/renew` is
+capped at `ORCHESTRATOR_MAX_INSTANCE_LIFETIME_MINUTES` (default 7
+days) — past that it returns 409 rather than letting a forgotten or
+scripted renew loop push an instance's lifetime out indefinitely.
 
 ## Setting this up
 

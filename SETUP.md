@@ -134,6 +134,7 @@ Env vars worth knowing about (all optional, sensible defaults shown):
 | `ORCHESTRATOR_PUBLIC_ADDRESS` | `127.0.0.1` | The address returned to callers as `entry_host` — set this to your real host's reachable address/DNS name for anything beyond local testing |
 | `ORCHESTRATOR_PORT_POOL_START` / `_END` | `20000` / `29999` | Host port range allocated to front doors |
 | `ORCHESTRATOR_DEFAULT_TTL_MINUTES` | `120` | How long an instance lives before the reaper destroys it automatically |
+| `ORCHESTRATOR_MAX_INSTANCE_LIFETIME_MINUTES` | `10080` (7 days) | Hard cap on an instance's total lifetime -- `POST /instances/{id}/renew` returns 409 past this, no matter how many renew calls came before it. Without this cap, a forgotten or scripted renew loop can push `expires_at` out indefinitely, since each renew call just adds to it unconditionally. |
 | `ORCHESTRATOR_AUTH_TOKEN` | unset (auth disabled) | **Dev-only default.** Set a real bearer token before exposing this past localhost — with it unset, anyone who can reach the API can provision/destroy instances. |
 
 ## 5. Verify
@@ -194,6 +195,12 @@ curl -X DELETE http://127.0.0.1:9100/instances/<instance_id>
 (`<instance_id>` is in the `POST`'s own response.)
 
 ## 7. (Optional) Enable the Kubernetes backend
+
+**If this is going on a public VPS, read `ctf-platform/SETUP.md`'s
+"Securing a public VPS deployment" section first** -- in particular,
+don't point this backend at a cluster shared with any workload that
+isn't part of this CTF; a box container escape should stay contained
+to CTF-only infrastructure.
 
 This project's own testing uses [`kind`](https://kind.sigs.k8s.io/)
 locally. **kind's default CNI does not enforce NetworkPolicy at all**,
