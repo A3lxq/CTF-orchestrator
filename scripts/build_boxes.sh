@@ -22,6 +22,11 @@ failed=()
 for box_dir in boxes-src/*/; do
     [[ -d "$box_dir" ]] || continue
     box_id="$(basename "$box_dir")"
+    # VM-only boxes (spec yaml says vm_only: true) have no Docker image
+    # by design -- never treat their Dockerfile-less dir as a failure.
+    if grep -q "^vm_only: true" "orchestrator/boxes/specs/${box_id}.yaml" 2>/dev/null; then
+        continue
+    fi
     found_dockerfile=0
 
     if [[ -f "${box_dir}docker/Dockerfile" ]]; then
