@@ -58,3 +58,11 @@ class BoxInfo(BaseModel):
     box_id: str
     is_multi_host: bool
     hosts: list[BoxHostInfo]
+    # Mirrors BoxSpec.kubernetes_only -- ctf-platform needs this to know
+    # to request backend="kubernetes" explicitly; without it, every
+    # caller silently falls back to config.DEFAULT_BACKEND ("docker"),
+    # which this endpoint's own create_instance handler already rejects
+    # outright for a kubernetes_only box (confirmed: this exact gap is
+    # why cloudbreak-expert-k8sedge/cloudbreak-god-clusterbreak were
+    # unplayable through ctf-platform until this field existed).
+    kubernetes_only: bool

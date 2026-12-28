@@ -23,6 +23,7 @@ def _to_box_info(spec) -> BoxInfo:
             )
             for h in spec.hosts
         ],
+        kubernetes_only=spec.kubernetes_only,
     )
 
 
