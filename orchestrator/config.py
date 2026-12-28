@@ -35,7 +35,20 @@ REAPER_INTERVAL_SECONDS = int(os.environ.get("ORCHESTRATOR_REAPER_INTERVAL_SECON
 # container_sweep.py's own docstring for why the grace period exists.
 CONTAINER_SWEEP_INTERVAL_SECONDS = int(os.environ.get("ORCHESTRATOR_CONTAINER_SWEEP_INTERVAL_SECONDS", "300"))
 CONTAINER_SWEEP_GRACE_SECONDS = int(os.environ.get("ORCHESTRATOR_CONTAINER_SWEEP_GRACE_SECONDS", "600"))
-AUTH_BEARER_TOKEN = os.environ.get("ORCHESTRATOR_AUTH_TOKEN")  # None disables auth check (dev only)
+_APP_ENV_ALIASES = {
+    "": "production",
+    "production": "production",
+    "prod": "production",
+    "development": "development",
+    "dev": "development",
+}
+_raw_app_env = os.environ.get("APP_ENV", "").strip().lower()
+if _raw_app_env not in _APP_ENV_ALIASES:
+    raise RuntimeError(f"invalid APP_ENV {_raw_app_env!r}: expected production/prod or development/dev")
+APP_ENV = _APP_ENV_ALIASES[_raw_app_env]
+AUTH_BEARER_TOKEN = os.environ.get("ORCHESTRATOR_AUTH_TOKEN") or None  # None disables auth check (development only)
+if APP_ENV != "development" and not AUTH_BEARER_TOKEN:
+    raise RuntimeError("ORCHESTRATOR_AUTH_TOKEN is required when APP_ENV is not development")
 # Caps non-DESTROYED instances per team_id, enforced in api/instances.py's
 # create_instance (only on a genuinely NEW instance -- the idempotent
 # reattach-to-an-existing-RUNNING-instance path is never blocked by this).

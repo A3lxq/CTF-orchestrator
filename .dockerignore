@@ -4,3 +4,11 @@ __pycache__/
 orchestrator.db
 .pytest_cache/
 .git/
+.env
+.env.*
+deploy.env
+.quickstart-secrets
+*.log
+.quickstart*.log
+*.db
+**/LIVE-WALKTHROUGH.md

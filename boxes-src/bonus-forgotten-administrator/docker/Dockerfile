@@ -81,6 +81,7 @@ RUN mkdir -p /opt/admin-tools \
 RUN cat > /home/admin/evidence/decrypt_notes.txt <<'EOF'
 Password notes from the last handover (clean these up...):
   original_flag_4.enc -> oldhandoff-rotate-2024
+python3 /opt/tools/flagcrypto.py decrypt oldhandoff-rotate-2024 /home/admin/flags/original_flag_4.enc -
 EOF
 # Decoy d4a: sits right next to the real notes, scores nothing.
 RUN cat > /home/admin/evidence/FOUND_A_FLAG.txt <<'EOF'
@@ -94,6 +95,9 @@ RUN chown -R admin:admin /home/admin/evidence \
 RUN cat > /root/root_note.txt <<'EOF'
 Finally got root, huh? Before you get excited:
 - old_evidence.enc -- this looks important, password is SnapshotKey-2023 (turned out to be last year's deprecated snapshot, kept around for the audit trail)
+python3 /opt/tools/flagcrypto.py decrypt SnapshotKey-2023 /root/old_evidence.enc -
+- final_evidence.enc -- its password is Flag 3's own plaintext value (the HLC{...} you recovered from handover_backup.enc); replace <flag-3-value> below with that value:
+python3 /opt/tools/flagcrypto.py decrypt "<flag-3-value>" /root/final_evidence.enc -
 EOF
 RUN chmod 600 /root/root_note.txt
 

@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from . import container_sweep, reaper
+from . import config, container_sweep, reaper
 from .api import boxes, health, instances
 from .models import init_db
 
@@ -21,7 +21,14 @@ async def lifespan(app: FastAPI):
     container_sweep_task.cancel()
 
 
-app = FastAPI(title="ctf-orchestrator", lifespan=lifespan)
+_is_production = config.APP_ENV == "production"
+app = FastAPI(
+    title="ctf-orchestrator",
+    lifespan=lifespan,
+    docs_url=None if _is_production else "/docs",
+    redoc_url=None if _is_production else "/redoc",
+    openapi_url=None if _is_production else "/openapi.json",
+)
 app.include_router(health.router)
 app.include_router(instances.router)
 app.include_router(boxes.router)

@@ -26,16 +26,17 @@ def _to_box_info(spec) -> BoxInfo:
     )
 
 
-@router.get("", response_model=list[BoxInfo])
+@router.get("", response_model=list[BoxInfo], dependencies=[Depends(require_auth)])
 async def list_boxes():
-    """No auth required -- this is a static catalog (box_ids, host
-    topology, published ports), not per-team or otherwise sensitive data.
-    Lets ctf-platform (or any caller) discover what's available instead
-    of hardcoding a mirror of registry.py's spec files."""
+    """Bearer-authenticated static catalog (box_ids, host topology,
+    published ports) -- same require_auth as every other endpoint (bypassed
+    only in development with no token configured). Lets ctf-platform
+    discover what's available instead of hardcoding a mirror of
+    registry.py's spec files."""
     return [_to_box_info(spec) for spec in registry.all()]
 
 
-@router.get("/{box_id}", response_model=BoxInfo)
+@router.get("/{box_id}", response_model=BoxInfo, dependencies=[Depends(require_auth)])
 async def get_box(box_id: str):
     try:
         spec = registry.get(box_id)

@@ -184,7 +184,15 @@ def test_full_five_flag_chain(box_instance):
     notes_ssh = _ssh(host, ssh_port, "admin", ADMIN_SSH_PASSWORD, "cat /home/admin/evidence/decrypt_notes.txt")
     assert notes_ssh.returncode == 0, notes_ssh.stderr
     assert "oldhandoff-rotate-2024" in notes_ssh.stdout
-    flag4 = _decrypt_on_box(host, ssh_port, "oldhandoff-rotate-2024", "/home/admin/flags/original_flag_4.enc")
+    assert "/opt/tools/flagcrypto.py decrypt" in notes_ssh.stdout
+    documented_cmds = [
+        line.strip() for line in notes_ssh.stdout.splitlines()
+        if "/opt/tools/flagcrypto.py decrypt" in line and "original_flag_4.enc" in line
+    ]
+    assert documented_cmds, f"no documented flagcrypto command in decrypt_notes.txt: {notes_ssh.stdout!r}"
+    flag4_result = _ssh(host, ssh_port, "admin", ADMIN_SSH_PASSWORD, documented_cmds[0])
+    assert flag4_result.returncode == 0, f"documented decrypt command failed: {flag4_result.stderr}"
+    flag4 = flag4_result.stdout.strip()
     assert flag4 == expected_flag(secret, 4)
     decoy4a = _ssh(host, ssh_port, "admin", ADMIN_SSH_PASSWORD, "cat /home/admin/evidence/FOUND_A_FLAG.txt")
     assert "FFLAG{ticket_closed_wontfix_19d7}" in decoy4a.stdout

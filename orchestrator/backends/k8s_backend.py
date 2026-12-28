@@ -681,7 +681,10 @@ class KubernetesBackend(RuntimeBackend):
             # by name within the namespace -- no external exposure at all.
             for p in host_spec.ports:
                 svc_ports.append(
-                    k8s_client.V1ServicePort(name=f"p{p.container_port}", port=p.container_port,
+                    # Protocol suffix: same port number can appear twice
+                    # (e.g. DNS 53/udp + 53/tcp) and ServicePort names
+                    # must be unique within a Service.
+                    k8s_client.V1ServicePort(name=f"p{p.container_port}{(p.protocol or 'tcp').lower()}", port=p.container_port,
                                               target_port=p.container_port, protocol=p.protocol.upper())
                 )
             return svc_ports, env
@@ -689,7 +692,7 @@ class KubernetesBackend(RuntimeBackend):
         for p in host_spec.ports:
             node_port = self._allocate_node_port(used_node_ports)
             svc_ports.append(
-                k8s_client.V1ServicePort(name=f"p{p.container_port}", port=p.container_port,
+                k8s_client.V1ServicePort(name=f"p{p.container_port}{(p.protocol or 'tcp').lower()}", port=p.container_port,
                                           target_port=p.container_port, protocol=p.protocol.upper(),
                                           node_port=node_port)
             )

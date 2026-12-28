@@ -196,7 +196,7 @@ class DockerBackend(RuntimeBackend):
                 # protocol check just below), since boxes like this one
                 # need SSH/FTP reachable too, not just the "entry" one.
                 preferred_order = sorted(
-                    host_spec.ports, key=lambda p: (p.container_port != 80, p.protocol != "tcp")
+                    host_spec.ports, key=lambda p: (p.container_port != 80, (p.protocol or "tcp").lower() != "tcp")
                 )
                 for p in preferred_order:
                     bindings = ports.get(f"{p.container_port}/{p.protocol}")
@@ -215,7 +215,7 @@ class DockerBackend(RuntimeBackend):
                         # pasv_range ports (never added here either) -- still
                         # published and reported in entry_ports, just not
                         # blocking readiness.
-                        if p.protocol == "tcp":
+                        if (p.protocol or "tcp").lower() == "tcp":
                             front_door_all_host_ports.append((port_num, p.container_port))
                         entry_ports.append(
                             PortBinding(
@@ -232,8 +232,13 @@ class DockerBackend(RuntimeBackend):
                 # orchestrator host side, so remember it (name == its
                 # network alias, per _start_host) to be probed below via
                 # a relay container, once every container has been started.
+                # _exec_probe_attempt probes via /dev/tcp, which cannot
+                # probe UDP -- same trade-off as the published-port path
+                # above: UDP internal services are still created/reported,
+                # just not gated on readiness.
                 for p in host_spec.ports:
-                    internal_wait_targets.append((host_spec.name, p.container_port))
+                    if (p.protocol or "tcp").lower() == "tcp":
+                        internal_wait_targets.append((host_spec.name, p.container_port))
 
         if front_door_host_port is None:
             raise RuntimeError("front-door host did not come up with an expected published port")
@@ -362,12 +367,19 @@ class DockerBackend(RuntimeBackend):
         front_door_host_port: int | None = None
         front_door_all_host_ports: list[int] = []
         entry_ports: list[PortBinding] = []
-        preferred_order = sorted(front_door.ports, key=lambda p: p.container_port != 80)
+        # Same preference/filter as the main path's front-door handling:
+        # TCP first (port 80 preferred), and only TCP ports get probed
+        # below -- a TCP connect against a UDP-only published port is
+        # refused immediately, every attempt, even when the service is up.
+        preferred_order = sorted(
+            front_door.ports, key=lambda p: (p.container_port != 80, (p.protocol or "tcp").lower() != "tcp")
+        )
         for p in preferred_order:
             bindings = ports.get(f"{p.container_port}/{p.protocol}")
             if bindings:
                 port_num = int(bindings[0]["HostPort"])
-                front_door_all_host_ports.append(port_num)
+                if (p.protocol or "tcp").lower() == "tcp":
+                    front_door_all_host_ports.append(port_num)
                 entry_ports.append(
                     PortBinding(
                         service_name=front_door.name,

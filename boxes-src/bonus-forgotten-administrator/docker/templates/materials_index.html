@@ -20,6 +20,10 @@
   <div class="card">
     <p><a href="{{ url_for('flagcrypto_tool') }}">flagcrypto.py</a>
     &mdash; decrypts anything you find that's encrypted, once you have the password:</p>
-    <pre><code>python3 flagcrypto.py decrypt "&lt;password&gt;" &lt;file&gt; -</code></pre>
+    <p>On the box:</p>
+    <pre><code>python3 /opt/tools/flagcrypto.py decrypt "&lt;password&gt;" &lt;file&gt; -</code></pre>
+    <p>Downloaded copy, run locally &mdash; install its dependency first:</p>
+    <pre><code>pip install cryptography
+python3 flagcrypto.py decrypt "&lt;password&gt;" &lt;file&gt; -</code></pre>
   </div>
 {% endblock %}

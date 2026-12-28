@@ -32,7 +32,20 @@ fail() {
     exit 1
 }
 
-if ! curl -s -o /dev/null -m 3 "${BASE_URL}/docs"; then
+# Orchestrator API calls are bearer-authed whenever the server has
+# ORCHESTRATOR_AUTH_TOKEN set (POST/DELETE /instances, GET /boxes, ...).
+# Send the same token when the caller set it; never send an empty
+# header. Deliberately NOT used for the box front-door curl below --
+# the orchestrator token must never leak to a box container.
+orch_curl() {
+    if [[ -n "${ORCHESTRATOR_AUTH_TOKEN:-}" ]]; then
+        curl -H "Authorization: Bearer ${ORCHESTRATOR_AUTH_TOKEN}" "$@"
+    else
+        curl "$@"
+    fi
+}
+
+if ! orch_curl -s -o /dev/null -m 3 "${BASE_URL}/docs"; then
     echo "==> No orchestrator reachable at ${BASE_URL}, starting a throwaway one"
     # Bind to whatever host/port BASE_URL actually names -- not a
     # hardcoded 9100 -- so this also works when ORCHESTRATOR_TEST_URL

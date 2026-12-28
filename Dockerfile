@@ -4,7 +4,8 @@
 # way the native (non-containerized) deployment always has. Every
 # container this process creates (box instances, Legendary's nested
 # daemons) lands on that real host daemon, not inside this one.
-FROM python:3.11-slim
+# Pin the floating python:3.11-slim tag to its bookworm variant.
+FROM python:3.11-slim-bookworm
 
 # Needs the real `docker` CLI binary, not just the docker-py SDK:
 # Legendary's nested-docker image preload shells out to
@@ -34,4 +35,9 @@ EXPOSE 9100
 # build cache, not re-downloaded) before serving, so `docker compose up`
 # alone is enough to get a fully working instance, no separate manual
 # build step.
-CMD ["sh", "-c", "./scripts/build_boxes.sh && exec uvicorn orchestrator.main:app --host 0.0.0.0 --port 9100"]
+# One broken box image must not take down the whole service: build
+# everything we can, warn on failures, and serve anyway -- affected
+# boxes fail at provision time instead of blocking every other box.
+# shortcut: a genuinely broken box still degrades that box; full block
+# only acceptable while every box must build (single-image orchestrator).
+CMD ["sh", "-c", "./scripts/build_boxes.sh || echo 'WARNING: one or more box images failed to build; starting anyway (affected boxes fail at provision time)' >&2; exec uvicorn orchestrator.main:app --host 0.0.0.0 --port 9100"]

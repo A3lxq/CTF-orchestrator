@@ -17,6 +17,7 @@ User=<USER>
 Group=docker
 WorkingDirectory=/home/<USER>/ctf-orchestrator
 EnvironmentFile=/home/<USER>/ctf-orchestrator/deploy.env
+Environment=APP_ENV=production
 ExecStart=/home/<USER>/ctf-orchestrator/.venv/bin/uvicorn orchestrator.main:app --host 127.0.0.1 --port 9100
 Restart=on-failure
 RestartSec=5

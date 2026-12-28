@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class CreateInstanceRequest(BaseModel):
@@ -12,7 +12,7 @@ class CreateInstanceRequest(BaseModel):
 
 
 class RenewInstanceRequest(BaseModel):
-    extra_minutes: int
+    extra_minutes: int = Field(ge=1, le=1440)
 
 
 class PortBindingResponse(BaseModel):

@@ -84,6 +84,10 @@ def build_stage3_git_archive() -> None:
             "this rotation: BlueHarbor-99\n"
             "(old 2018 wifi password was retired: old-wifi-2018 -- don't reuse "
             "that one)\n"
+            "On the box (from this repo directory):\n"
+            "python3 /opt/tools/flagcrypto.py decrypt BlueHarbor-99 handover_backup.enc -\n"
+            "Downloaded and running locally instead: pip install cryptography first, then\n"
+            "python3 flagcrypto.py decrypt BlueHarbor-99 handover_backup.enc -\n"
         )
         (repo / "handover_backup.enc").write_bytes(flagcrypto.encrypt_bytes("BlueHarbor-99", flag(3).encode()))
         git("add", "notes.txt", "handover_backup.enc")

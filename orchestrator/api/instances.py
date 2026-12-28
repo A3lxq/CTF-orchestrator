@@ -1,3 +1,4 @@
+import hmac
 from datetime import timedelta
 
 from fastapi import APIRouter, Depends, Header, HTTPException
@@ -34,7 +35,7 @@ def require_auth(authorization: str | None = Header(default=None)) -> None:
     if config.AUTH_BEARER_TOKEN is None:
         return  # dev mode: auth disabled
     expected = f"Bearer {config.AUTH_BEARER_TOKEN}"
-    if authorization != expected:
+    if not hmac.compare_digest((authorization or "").encode("utf-8"), expected.encode("utf-8")):
         raise HTTPException(status_code=401, detail="invalid or missing bearer token")
 
 
