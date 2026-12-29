@@ -16,7 +16,7 @@ import io
 import os
 import re
 import tarfile
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 import docker
 import yaml
