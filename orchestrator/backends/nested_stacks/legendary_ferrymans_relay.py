@@ -24,7 +24,7 @@ for the top-level case.
 """
 
 
-def bring_up(exec_fn, team_secret: str, images: dict[str, str]) -> None:
+def bring_up(exec_fn, team_secret: str, images: dict[str, str], flag_prefix: str = "HLC") -> None:
     """images maps this box's HostSpec names ("web"/"relay"/"vault") to
     their already-preloaded image tags -- sourced from the box's own YAML
     spec by the caller (docker_backend.py/k8s_backend.py), not hardcoded
@@ -39,11 +39,15 @@ def bring_up(exec_fn, team_secret: str, images: dict[str, str]) -> None:
     the `kubernetes` client's exec-over-websocket stream API on the
     Kubernetes backend -- see each backend's own call site for how it
     builds this callable). None of these commands actually need an
-    external CTF_SECRET exec-environment variable -- every nested
-    container that needs it gets it via its own `-e CTF_SECRET=...` in
-    the `docker run` argv below -- so this takes no `environment=`
-    counterpart; the Kubernetes exec API has no equivalent of one
-    anyway."""
+    external CTF_SECRET/FLAG_PREFIX exec-environment variable -- every
+    nested container that needs them gets its own `-e CTF_SECRET=...`/
+    `-e FLAG_PREFIX=...` in the `docker run` argv below -- so this takes
+    no `environment=` counterpart; the Kubernetes exec API has no
+    equivalent of one anyway. This box belongs to The Halcyon Protocol,
+    whose prefix never changes from the scheme's original "HLC", but the
+    parameter is threaded through anyway for consistency with every
+    other box -- a future nested_docker box in a differently-prefixed
+    game must not silently inherit this one's hardcoded default."""
 
     def ex(cmd: list[str]) -> None:
         exit_code, output = exec_fn(cmd)
@@ -67,7 +71,7 @@ def bring_up(exec_fn, team_secret: str, images: dict[str, str]) -> None:
             "docker", "run", "-d", "--name", "halcyon-legendary-web",
             "--network", "public-net", "--network-alias", "web",
             "-p", "5000:5000", "-p", "22:22",
-            "-e", f"CTF_SECRET={team_secret}", images["web"],
+            "-e", f"CTF_SECRET={team_secret}", "-e", f"FLAG_PREFIX={flag_prefix}", images["web"],
         ]
     )
     ex(["docker", "network", "connect", "--alias", "web", "internal-net", "halcyon-legendary-web"])
@@ -81,7 +85,7 @@ def bring_up(exec_fn, team_secret: str, images: dict[str, str]) -> None:
             "docker", "run", "-d", "--name", "halcyon-legendary-relay",
             "--network", "internal-net", "--network-alias", "relay",
             "-v", "shared-vol:/shared",
-            "-e", f"CTF_SECRET={team_secret}", images["relay"],
+            "-e", f"CTF_SECRET={team_secret}", "-e", f"FLAG_PREFIX={flag_prefix}", images["relay"],
         ]
     )
 
@@ -96,7 +100,7 @@ def bring_up(exec_fn, team_secret: str, images: dict[str, str]) -> None:
             "--network", "internal-net", "--network-alias", "vault",
             "-v", "shared-vol:/shared",
             "-v", "/var/run/docker.sock:/var/run/docker.sock",
-            "-e", f"CTF_SECRET={team_secret}", images["vault"],
+            "-e", f"CTF_SECRET={team_secret}", "-e", f"FLAG_PREFIX={flag_prefix}", images["vault"],
         ]
     )
 
@@ -110,6 +114,6 @@ def bring_up(exec_fn, team_secret: str, images: dict[str, str]) -> None:
             "--network", "internal-net",
             "--entrypoint", "/opt/init_hostsecrets.sh",
             "-v", "halcyon-legendary-host-secrets:/hostsecrets",
-            "-e", f"CTF_SECRET={team_secret}", images["vault"],
+            "-e", f"CTF_SECRET={team_secret}", "-e", f"FLAG_PREFIX={flag_prefix}", images["vault"],
         ]
     )

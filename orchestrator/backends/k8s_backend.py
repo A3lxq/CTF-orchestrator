@@ -54,21 +54,23 @@ def _k8s_name(*parts: str) -> str:
     return name[:63].rstrip("-")
 
 
-def _compute_box_flag(box_id: str, team_secret: str, flag_number: int) -> str:
+def _compute_box_flag(box_id: str, team_secret: str, flag_number: int, prefix: str = "HLC") -> str:
     """HMAC-SHA256(team_secret, "<box_id>:<flag_number>")[:10], wrapped
-    HLC{...} -- the exact same formula every box's own generate_flags.py
-    independently implements, and that ctf-platform's own flags.py also
-    independently re-implements to verify player submissions. The
-    orchestrator itself otherwise never computes a flag value (every
-    other box's flags are a purely in-container concern, computed only
-    from the team_secret env var the orchestrator merely passes
-    through) -- this one case is a deliberate, narrow exception: a
-    k8s_secret_exposure box's Secret has to exist and be readable
-    BEFORE the box's own container ever runs, since it's what an
-    RBAC-abuse chain is reading, not something the box's own process
-    would ever write into Kubernetes' Secret store itself."""
+    <prefix>{...} -- the exact same formula every box's own
+    generate_flags.py independently implements, and that ctf-platform's
+    own flags.py also independently re-implements to verify player
+    submissions. The orchestrator itself otherwise never computes a
+    flag value (every other box's flags are a purely in-container
+    concern, computed only from the team_secret env var the orchestrator
+    merely passes through) -- this one case is a deliberate, narrow
+    exception: a k8s_secret_exposure box's Secret has to exist and be
+    readable BEFORE the box's own container ever runs, since it's what
+    an RBAC-abuse chain is reading, not something the box's own process
+    would ever write into Kubernetes' Secret store itself. prefix is
+    per-game (see ctf-platform's Game.flag_prefix), passed down from
+    CreateInstanceRequest -- never baked in here."""
     digest = hmac.new(team_secret.encode(), f"{box_id}:{flag_number}".encode(), hashlib.sha256).hexdigest()
-    return f"HLC{{{digest[:10]}}}"
+    return f"{prefix}{{{digest[:10]}}}"
 
 
 class KubernetesBackend(RuntimeBackend):
@@ -108,12 +110,16 @@ class KubernetesBackend(RuntimeBackend):
 
     # ---- provision -----------------------------------------------------
 
-    async def provision(self, instance: Instance, spec: BoxSpec, team_secret: str) -> ProvisionResult:
-        return await asyncio.to_thread(self._provision_sync, instance, spec, team_secret)
+    async def provision(
+        self, instance: Instance, spec: BoxSpec, team_secret: str, flag_prefix: str = "HLC"
+    ) -> ProvisionResult:
+        return await asyncio.to_thread(self._provision_sync, instance, spec, team_secret, flag_prefix)
 
-    def _provision_sync(self, instance: Instance, spec: BoxSpec, team_secret: str) -> ProvisionResult:
+    def _provision_sync(
+        self, instance: Instance, spec: BoxSpec, team_secret: str, flag_prefix: str = "HLC"
+    ) -> ProvisionResult:
         if spec.nested_docker:
-            return self._provision_nested_docker_sync(instance, spec, team_secret)
+            return self._provision_nested_docker_sync(instance, spec, team_secret, flag_prefix)
 
         namespace = _k8s_name("ctf", spec.box_id, str(instance.team_id))
         self._ensure_namespace(namespace)
@@ -128,9 +134,9 @@ class KubernetesBackend(RuntimeBackend):
             # PSA at all (this project's own kind cluster included).
             self._label_namespace_privileged(namespace)
         if spec.k8s_secret_exposure:
-            self._create_mounted_secret_rbac(namespace, spec.box_id, team_secret, spec.k8s_secret_exposure)
+            self._create_mounted_secret_rbac(namespace, spec.box_id, team_secret, spec.k8s_secret_exposure, flag_prefix)
         if spec.k8s_rbac_privesc:
-            self._create_rbac_privesc_grant(namespace, spec.box_id, team_secret, spec.k8s_rbac_privesc)
+            self._create_rbac_privesc_grant(namespace, spec.box_id, team_secret, spec.k8s_rbac_privesc, flag_prefix)
 
         used_node_ports = self._used_node_ports()
         provisioned: list[ProvisionedHost] = []
@@ -151,7 +157,7 @@ class KubernetesBackend(RuntimeBackend):
                 if host_spec.front_door:
                     used_node_ports |= self._used_node_ports()
                 svc_ports, node_port_env = self._allocate_host_ports(host_spec, used_node_ports)
-                self._create_deployment(namespace, host_spec, team_secret, instance, node_port_env)
+                self._create_deployment(namespace, host_spec, team_secret, instance, node_port_env, flag_prefix)
                 service = self._create_service(namespace, host_spec, svc_ports)
 
             if host_spec.front_door and host_spec.pasv_range:
@@ -260,7 +266,7 @@ class KubernetesBackend(RuntimeBackend):
         )
 
     def _create_mounted_secret_rbac(
-        self, namespace: str, box_id: str, team_secret: str, exposure: K8sSecretExposureSpec
+        self, namespace: str, box_id: str, team_secret: str, exposure: K8sSecretExposureSpec, flag_prefix: str = "HLC"
     ) -> None:
         """Creates the one Secret (holding this flag's value) plus a
         Role (a single `get` rule, scoped to that one named Secret) and
@@ -273,7 +279,7 @@ class KubernetesBackend(RuntimeBackend):
         instance's namespace (see destroy()) already deletes every
         namespace-scoped object inside it, Secret/Role/RoleBinding
         included."""
-        flag_value = _compute_box_flag(box_id, team_secret, exposure.flag_number)
+        flag_value = _compute_box_flag(box_id, team_secret, exposure.flag_number, flag_prefix)
         self._core.create_namespaced_secret(
             namespace,
             k8s_client.V1Secret(
@@ -310,7 +316,7 @@ class KubernetesBackend(RuntimeBackend):
         )
 
     def _create_rbac_privesc_grant(
-        self, namespace: str, box_id: str, team_secret: str, privesc: K8sRbacPrivescSpec
+        self, namespace: str, box_id: str, team_secret: str, privesc: K8sRbacPrivescSpec, flag_prefix: str = "HLC"
     ) -> None:
         """Creates the one 'recon' Secret plus every 'vault' Secret
         (all holding this box's own flag values), then a single Role
@@ -328,7 +334,7 @@ class KubernetesBackend(RuntimeBackend):
         genuinely namespace-scoped. No explicit cleanup needed: the
         instance's namespace deletion already removes every object
         created here."""
-        recon_flag = _compute_box_flag(box_id, team_secret, privesc.recon_flag_number)
+        recon_flag = _compute_box_flag(box_id, team_secret, privesc.recon_flag_number, flag_prefix)
         self._core.create_namespaced_secret(
             namespace,
             k8s_client.V1Secret(
@@ -337,7 +343,7 @@ class KubernetesBackend(RuntimeBackend):
             ),
         )
         for name, flag_number in zip(privesc.vault_secret_names, privesc.vault_flag_numbers):
-            vault_flag = _compute_box_flag(box_id, team_secret, flag_number)
+            vault_flag = _compute_box_flag(box_id, team_secret, flag_number, flag_prefix)
             self._core.create_namespaced_secret(
                 namespace,
                 k8s_client.V1Secret(
@@ -397,7 +403,9 @@ class KubernetesBackend(RuntimeBackend):
         patch = {"metadata": {"labels": {"pod-security.kubernetes.io/enforce": "privileged"}}}
         self._core.patch_namespace(namespace, patch)
 
-    def _provision_nested_docker_sync(self, instance: Instance, spec: BoxSpec, team_secret: str) -> ProvisionResult:
+    def _provision_nested_docker_sync(
+        self, instance: Instance, spec: BoxSpec, team_secret: str, flag_prefix: str = "HLC"
+    ) -> ProvisionResult:
         """For a box whose NestedDockerSpec is set (see registry.py) --
         its entire stack runs inside ONE disposable nested Docker
         daemon per instance, same design as docker_backend.py's own
@@ -426,7 +434,7 @@ class KubernetesBackend(RuntimeBackend):
             # _create_service.
             used_node_ports |= self._used_node_ports()
             svc_ports, _extra_env = self._allocate_host_ports(front_door, used_node_ports)
-            self._create_nested_docker_deployment(namespace, front_door, nd, team_secret)
+            self._create_nested_docker_deployment(namespace, front_door, nd, team_secret, flag_prefix)
             service = self._create_service(namespace, front_door, svc_ports)
 
         pod_name = self._wait_for_pod_ready(namespace, front_door.name)
@@ -437,7 +445,7 @@ class KubernetesBackend(RuntimeBackend):
 
         from .nested_stacks import BRING_UPS
 
-        BRING_UPS[spec.box_id](lambda cmd: self._k8s_exec(namespace, pod_name, "dind", cmd), team_secret, images)
+        BRING_UPS[spec.box_id](lambda cmd: self._k8s_exec(namespace, pod_name, "dind", cmd), team_secret, images, flag_prefix)
 
         front_door_port: int | None = None
         entry_ports: list[PortBinding] = []
@@ -481,14 +489,19 @@ class KubernetesBackend(RuntimeBackend):
             ports=entry_ports,
         )
 
-    def _create_nested_docker_deployment(self, namespace: str, front_door: HostSpec, nd, team_secret: str) -> None:
+    def _create_nested_docker_deployment(
+        self, namespace: str, front_door: HostSpec, nd, team_secret: str, flag_prefix: str = "HLC"
+    ) -> None:
         labels = {"app": front_door.name}
         container = k8s_client.V1Container(
             name="dind",
             image=nd.outer_image,
             image_pull_policy="IfNotPresent",
             security_context=k8s_client.V1SecurityContext(privileged=nd.privileged),
-            env=[k8s_client.V1EnvVar(name="CTF_SECRET", value=team_secret)],
+            env=[
+                k8s_client.V1EnvVar(name="CTF_SECRET", value=team_secret),
+                k8s_client.V1EnvVar(name="FLAG_PREFIX", value=flag_prefix),
+            ],
             ports=[k8s_client.V1ContainerPort(container_port=p.container_port) for p in front_door.ports],
             volume_mounts=[k8s_client.V1VolumeMount(name="docker-data", mount_path="/var/lib/docker")],
         )
@@ -731,8 +744,8 @@ class KubernetesBackend(RuntimeBackend):
         raise NodePortAllocationError(f"no free contiguous NodePort block of {size} ports in pool")
 
     def _create_deployment(self, namespace: str, host_spec: HostSpec, team_secret: str,
-                            instance: Instance, extra_env: dict[str, str]) -> None:
-        env = {"CTF_SECRET": team_secret, **host_spec.extra_env, **extra_env}
+                            instance: Instance, extra_env: dict[str, str], flag_prefix: str = "HLC") -> None:
+        env = {"CTF_SECRET": team_secret, "FLAG_PREFIX": flag_prefix, **host_spec.extra_env, **extra_env}
         env_list = [k8s_client.V1EnvVar(name=k, value=v) for k, v in env.items()]
         labels = {"app": host_spec.name, "ctf-instance": f"{instance.box_id}-{instance.team_id}"}
 

@@ -108,12 +108,16 @@ class DockerBackend(RuntimeBackend):
             start += 1
         raise PortAllocationError(f"no free contiguous block of {size} ports in pool")
 
-    async def provision(self, instance: Instance, spec: BoxSpec, team_secret: str) -> ProvisionResult:
-        return await asyncio.to_thread(self._provision_sync, instance, spec, team_secret)
+    async def provision(
+        self, instance: Instance, spec: BoxSpec, team_secret: str, flag_prefix: str = "HLC"
+    ) -> ProvisionResult:
+        return await asyncio.to_thread(self._provision_sync, instance, spec, team_secret, flag_prefix)
 
-    def _provision_sync(self, instance: Instance, spec: BoxSpec, team_secret: str) -> ProvisionResult:
+    def _provision_sync(
+        self, instance: Instance, spec: BoxSpec, team_secret: str, flag_prefix: str = "HLC"
+    ) -> ProvisionResult:
         if spec.nested_docker:
-            return self._provision_nested_docker_sync(instance, spec, team_secret)
+            return self._provision_nested_docker_sync(instance, spec, team_secret, flag_prefix)
 
         network_name = f"ctf-{spec.box_id}-{instance.team_id}"
 
@@ -148,6 +152,7 @@ class DockerBackend(RuntimeBackend):
                 instance=instance,
                 host_spec=host_spec,
                 team_secret=team_secret,
+                flag_prefix=flag_prefix,
                 pub_network=pub_network,
                 internal_networks=internal_networks,
                 used_ports=used_ports,
@@ -305,7 +310,7 @@ class DockerBackend(RuntimeBackend):
         )
 
     def _provision_nested_docker_sync(
-        self, instance: Instance, spec: BoxSpec, team_secret: str
+        self, instance: Instance, spec: BoxSpec, team_secret: str, flag_prefix: str = "HLC"
     ) -> ProvisionResult:
         """For a box whose NestedDockerSpec is set (see registry.py) --
         its entire stack runs inside ONE disposable nested Docker daemon
@@ -348,7 +353,7 @@ class DockerBackend(RuntimeBackend):
                 name=container_name,
                 privileged=nd.privileged,
                 ports=port_map,
-                environment={"CTF_SECRET": team_secret},
+                environment={"CTF_SECRET": team_secret, "FLAG_PREFIX": flag_prefix},
                 detach=True,
             )
             container.start()
@@ -360,7 +365,7 @@ class DockerBackend(RuntimeBackend):
 
         from .nested_stacks import BRING_UPS
 
-        BRING_UPS[spec.box_id](lambda cmd: container.exec_run(cmd), team_secret, images)
+        BRING_UPS[spec.box_id](lambda cmd: container.exec_run(cmd), team_secret, images, flag_prefix)
 
         self._reload_with_retry(container)
         ports = container.attrs.get("NetworkSettings", {}).get("Ports") or {}
@@ -616,7 +621,10 @@ exit 1
             return f"{network_name}-internal"
         return f"{network_name}-internal-{group}"
 
-    def _start_host(self, instance, host_spec: HostSpec, team_secret: str, pub_network, internal_networks: dict, used_ports: set[int]):
+    def _start_host(
+        self, instance, host_spec: HostSpec, team_secret: str, pub_network, internal_networks: dict,
+        used_ports: set[int], flag_prefix: str = "HLC",
+    ):
         # Only a front-door host actually consumes host ports from the
         # shared pool, so only it needs _alloc_lock -- held across the
         # ENTIRE allocate-through-start sequence below (not just the
@@ -637,7 +645,7 @@ exit 1
                 # the failure this fixes (confirmed by direct reproduction).
                 used_ports |= self._used_host_ports()
 
-            env = {"CTF_SECRET": team_secret, **host_spec.extra_env}
+            env = {"CTF_SECRET": team_secret, "FLAG_PREFIX": flag_prefix, **host_spec.extra_env}
             ports: dict[str, int] = {}
 
             if host_spec.front_door:

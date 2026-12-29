@@ -9,6 +9,7 @@ class CreateInstanceRequest(BaseModel):
     team_secret: str
     ttl_minutes: int | None = None
     backend: str | None = None  # None = use config.DEFAULT_BACKEND
+    flag_prefix: str | None = Field(default=None, pattern=r"^[A-Z0-9_]{1,16}$")
 
 
 class RenewInstanceRequest(BaseModel):

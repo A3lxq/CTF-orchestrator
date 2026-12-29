@@ -20,13 +20,17 @@ bring_up, for "relay") already learned once.
 import time
 
 
-def bring_up(exec_fn, team_secret: str, images: dict[str, str]) -> None:
+def bring_up(exec_fn, team_secret: str, images: dict[str, str], flag_prefix: str = "HLC") -> None:
     """images maps this box's HostSpec names ("ad-dc"/"ci-app"/
     "ci-runner") to their already-preloaded image tags. `exec_fn` runs
     one command inside the outer dind container/pod and returns
     (exit_code, output_bytes) -- see legendary_ferrymans_relay.bring_up's
     own docstring for the full rationale; the same shape is reused here
-    unchanged."""
+    unchanged. flag_prefix is this box's game's prefix (Domain Zero
+    Directory's "DZF", not the scheme's original "HLC" default) --
+    passed through to every nested container the same way team_secret
+    is, since each one's own generate_flags.py reads it from this same
+    FLAG_PREFIX env var."""
 
     def ex(cmd: list[str]) -> None:
         exit_code, output = exec_fn(cmd)
@@ -44,7 +48,7 @@ def bring_up(exec_fn, team_secret: str, images: dict[str, str]) -> None:
             "docker", "run", "-d", "--name", "meridian-pipeline-ad-dc",
             "--network", "pipeline-net", "--network-alias", "ad-dc",
             "--cap-add", "SYS_ADMIN", "--cap-add", "NET_ADMIN",
-            "-e", f"CTF_SECRET={team_secret}", images["ad-dc"],
+            "-e", f"CTF_SECRET={team_secret}", "-e", f"FLAG_PREFIX={flag_prefix}", images["ad-dc"],
         ]
     )
     ex(
@@ -52,7 +56,7 @@ def bring_up(exec_fn, team_secret: str, images: dict[str, str]) -> None:
             "docker", "run", "-d", "--name", "meridian-pipeline-ci-runner",
             "--network", "pipeline-net", "--network-alias", "ci-runner",
             "-v", "/var/run/docker.sock:/var/run/docker.sock",
-            "-e", f"CTF_SECRET={team_secret}", images["ci-runner"],
+            "-e", f"CTF_SECRET={team_secret}", "-e", f"FLAG_PREFIX={flag_prefix}", images["ci-runner"],
         ]
     )
 
@@ -85,7 +89,7 @@ def bring_up(exec_fn, team_secret: str, images: dict[str, str]) -> None:
             "docker", "run", "-d", "--name", "meridian-pipeline-ci-app",
             "--network", "pipeline-net", "--network-alias", "ci-app",
             "-p", "8080:8080", "-p", "22:22",
-            "-e", f"CTF_SECRET={team_secret}", images["ci-app"],
+            "-e", f"CTF_SECRET={team_secret}", "-e", f"FLAG_PREFIX={flag_prefix}", images["ci-app"],
         ]
     )
 
@@ -98,6 +102,6 @@ def bring_up(exec_fn, team_secret: str, images: dict[str, str]) -> None:
             "--network", "pipeline-net",
             "--entrypoint", "/opt/init_hostsecrets.sh",
             "-v", "meridian-pipeline-host-secrets:/hostsecrets",
-            "-e", f"CTF_SECRET={team_secret}", images["ad-dc"],
+            "-e", f"CTF_SECRET={team_secret}", "-e", f"FLAG_PREFIX={flag_prefix}", images["ad-dc"],
         ]
     )

@@ -148,7 +148,7 @@ async def create_instance(req: CreateInstanceRequest):
 
         backend = get_backend(instance.backend)
         try:
-            result = await backend.provision(instance, spec, req.team_secret)
+            result = await backend.provision(instance, spec, req.team_secret, req.flag_prefix or "HLC")
         except Exception as e:
             instance.status = InstanceStatus.ERROR
             session.commit()

@@ -41,7 +41,9 @@ class RuntimeBackend(ABC):
     name: str
 
     @abstractmethod
-    async def provision(self, instance: Instance, spec: BoxSpec, team_secret: str) -> ProvisionResult: ...
+    async def provision(
+        self, instance: Instance, spec: BoxSpec, team_secret: str, flag_prefix: str = "HLC"
+    ) -> ProvisionResult: ...
 
     @abstractmethod
     async def status(self, instance: Instance) -> str: ...
