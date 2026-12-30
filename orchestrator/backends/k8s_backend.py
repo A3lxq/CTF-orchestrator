@@ -73,6 +73,15 @@ def _compute_box_flag(box_id: str, team_secret: str, flag_number: int, prefix: s
     return f"{prefix}{{{digest[:10]}}}"
 
 
+def _resource_limits(memory_mb: int, cpus: float) -> k8s_client.V1ResourceRequirements:
+    # Small explicit requests: left unset they default to the limits,
+    # which would stop the scheduler from packing mostly-idle boxes.
+    return k8s_client.V1ResourceRequirements(
+        limits={"memory": f"{memory_mb}Mi", "cpu": f"{int(cpus * 1000)}m"},
+        requests={"memory": "64Mi", "cpu": "50m"},
+    )
+
+
 class KubernetesBackend(RuntimeBackend):
     name = "kubernetes"
 
@@ -498,6 +507,7 @@ class KubernetesBackend(RuntimeBackend):
             image=nd.outer_image,
             image_pull_policy="IfNotPresent",
             security_context=k8s_client.V1SecurityContext(privileged=nd.privileged),
+            resources=_resource_limits(nd.memory_mb or config.NESTED_MEMORY_MB, nd.cpus or config.NESTED_CPUS),
             env=[
                 k8s_client.V1EnvVar(name="CTF_SECRET", value=team_secret),
                 k8s_client.V1EnvVar(name="FLAG_PREFIX", value=flag_prefix),
@@ -805,6 +815,11 @@ class KubernetesBackend(RuntimeBackend):
             env=env_list,
             ports=[k8s_client.V1ContainerPort(container_port=p.container_port) for p in host_spec.ports],
             readiness_probe=readiness_probe,
+            # PID limits have no per-container field in Kubernetes; set
+            # podPidsLimit on the kubelet.
+            resources=_resource_limits(
+                host_spec.memory_mb or config.BOX_MEMORY_MB, host_spec.cpus or config.BOX_CPUS
+            ),
             security_context=(
                 k8s_client.V1SecurityContext(
                     capabilities=k8s_client.V1Capabilities(add=host_spec.extra_capabilities)

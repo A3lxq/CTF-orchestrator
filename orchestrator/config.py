@@ -63,6 +63,20 @@ MAX_INSTANCES_PER_TEAM = int(os.environ.get("ORCHESTRATOR_MAX_INSTANCES_PER_TEAM
 # single CTF event this platform runs while still bounding worst-case
 # abuse (a forgotten or scripted renew loop) to something finite.
 MAX_INSTANCE_LIFETIME_MINUTES = int(os.environ.get("ORCHESTRATOR_MAX_INSTANCE_LIFETIME_MINUTES", "10080"))
+# Platform-wide cap on live instances across all teams (0 disables it).
+# MAX_INSTANCES_PER_TEAM alone doesn't bound the host when registration
+# is open: enough teams can still exhaust it.
+MAX_TOTAL_INSTANCES = int(os.environ.get("ORCHESTRATOR_MAX_TOTAL_INSTANCES", "60"))
+# Default resource limits for every box container, so one team can't
+# starve the host. A box spec can override them per host (memory_mb,
+# cpus, pids_limit). The NESTED_ values cover the one outer dind
+# container of a nested-docker box, which holds its whole stack.
+BOX_MEMORY_MB = int(os.environ.get("ORCHESTRATOR_BOX_MEMORY_MB", "1024"))
+BOX_CPUS = float(os.environ.get("ORCHESTRATOR_BOX_CPUS", "1.0"))
+BOX_PIDS_LIMIT = int(os.environ.get("ORCHESTRATOR_BOX_PIDS_LIMIT", "512"))
+NESTED_MEMORY_MB = int(os.environ.get("ORCHESTRATOR_NESTED_MEMORY_MB", "4096"))
+NESTED_CPUS = float(os.environ.get("ORCHESTRATOR_NESTED_CPUS", "2.0"))
+NESTED_PIDS_LIMIT = int(os.environ.get("ORCHESTRATOR_NESTED_PIDS_LIMIT", "4096"))
 SPECS_DIR = os.environ.get(
     "ORCHESTRATOR_SPECS_DIR",
     os.path.join(os.path.dirname(__file__), "boxes", "specs"),

@@ -40,4 +40,4 @@ EXPOSE 9100
 # boxes fail at provision time instead of blocking every other box.
 # shortcut: a genuinely broken box still degrades that box; full block
 # only acceptable while every box must build (single-image orchestrator).
-CMD ["sh", "-c", "./scripts/build_boxes.sh || echo 'WARNING: one or more box images failed to build; starting anyway (affected boxes fail at provision time)' >&2; exec uvicorn orchestrator.main:app --host 0.0.0.0 --port 9100"]
+CMD ["sh", "-c", "./scripts/build_boxes.sh || echo 'WARNING: one or more box images failed to build; starting anyway (affected boxes fail at provision time)' >&2; exec uvicorn orchestrator.main:app --host ${ORCHESTRATOR_BIND_ADDRESS:-0.0.0.0} --port 9100"]

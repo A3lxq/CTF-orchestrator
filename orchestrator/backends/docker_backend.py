@@ -21,6 +21,17 @@ class PortAllocationError(RuntimeError):
     pass
 
 
+def _limit_kwargs(memory_mb: int, cpus: float, pids_limit: int) -> dict:
+    """containers.create() arguments for one box container's limits.
+    memswap_limit equals mem_limit so a box can't spill into host swap."""
+    return {
+        "mem_limit": f"{memory_mb}m",
+        "memswap_limit": f"{memory_mb}m",
+        "nano_cpus": int(cpus * 1_000_000_000),
+        "pids_limit": pids_limit,
+    }
+
+
 class DockerBackend(RuntimeBackend):
     name = "docker"
 
@@ -352,6 +363,11 @@ class DockerBackend(RuntimeBackend):
                 image=nd.outer_image,
                 name=container_name,
                 privileged=nd.privileged,
+                **_limit_kwargs(
+                    nd.memory_mb or config.NESTED_MEMORY_MB,
+                    nd.cpus or config.NESTED_CPUS,
+                    nd.pids_limit or config.NESTED_PIDS_LIMIT,
+                ),
                 ports=port_map,
                 environment={"CTF_SECRET": team_secret, "FLAG_PREFIX": flag_prefix},
                 detach=True,
@@ -694,6 +710,11 @@ exit 1
                 network=primary_network.name,
                 detach=True,
                 cap_add=host_spec.extra_capabilities or None,
+                **_limit_kwargs(
+                    host_spec.memory_mb or config.BOX_MEMORY_MB,
+                    host_spec.cpus or config.BOX_CPUS,
+                    host_spec.pids_limit or config.BOX_PIDS_LIMIT,
+                ),
             )
             # Several multi-host boxes' own intended solve path has the
             # player, after pivoting in via the front door, type the box's

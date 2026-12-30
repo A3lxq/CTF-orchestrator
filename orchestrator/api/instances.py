@@ -100,6 +100,18 @@ async def create_instance(req: CreateInstanceRequest):
                 detail=f"team already has {active_count} active instances (max {config.MAX_INSTANCES_PER_TEAM})",
             )
 
+        # Platform-wide cap. ERROR rows don't count, so a run of failed
+        # provisions can't fill the platform. No await between this count
+        # and the PENDING commit below, so concurrent requests can't both
+        # slip past it.
+        live_count = (
+            session.query(Instance)
+            .filter(Instance.status.in_([InstanceStatus.PENDING, InstanceStatus.RUNNING]))
+            .count()
+        )
+        if config.MAX_TOTAL_INSTANCES and live_count >= config.MAX_TOTAL_INSTANCES:
+            raise HTTPException(status_code=429, detail="the platform is at capacity, please try again later")
+
         try:
             spec = registry.get(req.box_id)
         except KeyError as e:

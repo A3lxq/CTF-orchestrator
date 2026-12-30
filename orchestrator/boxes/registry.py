@@ -70,6 +70,11 @@ class HostSpec:
     # Same idea as NestedDockerSpec.dockerd_ready_timeout_seconds, just
     # for the general (non-nested-docker) provisioning path.
     readiness_timeout_seconds: float = 30.0
+    # Per-host overrides of config.BOX_MEMORY_MB / BOX_CPUS /
+    # BOX_PIDS_LIMIT; None means "use the default".
+    memory_mb: int | None = None
+    cpus: float | None = None
+    pids_limit: int | None = None
 
 
 @dataclass
@@ -94,6 +99,10 @@ class NestedDockerSpec:
     # internet egress, so anything it might need to `docker run` must be
     # preloaded, not pulled live.
     extra_preload_images: list[str] = field(default_factory=list)
+    # Overrides of config.NESTED_* for the outer container.
+    memory_mb: int | None = None
+    cpus: float | None = None
+    pids_limit: int | None = None
 
 
 @dataclass
@@ -206,6 +215,9 @@ def _parse_host(raw: dict) -> HostSpec:
         nested_docker=raw.get("nested_docker", False),
         extra_capabilities=list(raw.get("extra_capabilities") or []),
         readiness_timeout_seconds=float(raw.get("readiness_timeout_seconds", 30.0)),
+        memory_mb=raw.get("memory_mb"),
+        cpus=raw.get("cpus"),
+        pids_limit=raw.get("pids_limit"),
     )
 
 
@@ -217,6 +229,9 @@ def _parse_nested_docker(raw: dict | None) -> NestedDockerSpec | None:
         privileged=raw.get("privileged", True),
         dockerd_ready_timeout_seconds=raw.get("dockerd_ready_timeout_seconds", 90.0),
         extra_preload_images=list(raw.get("extra_preload_images") or []),
+        memory_mb=raw.get("memory_mb"),
+        cpus=raw.get("cpus"),
+        pids_limit=raw.get("pids_limit"),
     )
 
 
