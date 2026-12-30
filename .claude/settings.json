@@ -1,0 +1,7 @@
+{
+  "enabledPlugins": {
+    "design@anthropic-plugin-directory": true,
+    "ui-design-review@anthropic-plugin-directory": true,
+    "dashboard-design@anthropic-plugin-directory": true
+  }
+}
