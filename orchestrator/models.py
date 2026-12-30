@@ -114,7 +114,18 @@ SessionLocal = sessionmaker(bind=_engine, autoflush=False, expire_on_commit=Fals
 
 
 def init_db() -> None:
-    Base.metadata.create_all(_engine)
+    """Bring the database to the latest Alembic revision, creating it
+    from scratch if it doesn't exist yet. Replaces the old bare
+    create_all(), which only ever added whole new tables -- a later
+    column added to an existing table silently never reached an
+    already-running deployment's database."""
+    from pathlib import Path
+
+    from alembic import command
+    from alembic.config import Config
+
+    cfg = Config(str(Path(__file__).resolve().parent.parent / "alembic.ini"))
+    command.upgrade(cfg, "head")
 
 
 def get_session() -> Session:

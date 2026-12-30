@@ -85,6 +85,10 @@ import pytest
 import requests
 
 BASE_URL = os.environ.get("ORCHESTRATOR_TEST_URL", "http://127.0.0.1:9100")
+# Must track config.CONTAINER_NAME_PREFIX -- a test stack using a
+# different prefix (e.g. "tst-") needs these hand-built container
+# names to match reality, not just assume the real deployment's "ctf-".
+CONTAINER_NAME_PREFIX = os.environ.get("ORCHESTRATOR_CONTAINER_PREFIX", "ctf-")
 BOX_ID = "domainzero-master-twosites"
 _TEAM_ID_BASE = pysecrets.randbelow(1_000_000)
 
@@ -117,11 +121,11 @@ def _port(inst: dict, container_port: int) -> int:
 
 
 def _front_door_container(team_id: int) -> str:
-    return f"ctf-{BOX_ID}-{team_id}-{FRONTDESK_SERVICE}"
+    return f"{CONTAINER_NAME_PREFIX}{BOX_ID}-{team_id}-{FRONTDESK_SERVICE}"
 
 
 def _internal_container(team_id: int) -> str:
-    return f"ctf-{BOX_ID}-{team_id}-{BACKOFFICE_SERVICE}"
+    return f"{CONTAINER_NAME_PREFIX}{BOX_ID}-{team_id}-{BACKOFFICE_SERVICE}"
 
 
 def _exec(container_name: str, *cmd: str) -> subprocess.CompletedProcess:

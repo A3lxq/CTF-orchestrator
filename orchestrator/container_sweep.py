@@ -1,7 +1,7 @@
 """Periodic sweep that force-removes any real Docker container this
-platform created (name prefix "ctf-") whose ID isn't the container_ref
-of any InstanceHost row belonging to a non-DESTROYED, backend="docker"
-Instance.
+platform created (name prefix config.CONTAINER_NAME_PREFIX) whose ID
+isn't the container_ref of any InstanceHost row belonging to a
+non-DESTROYED, backend="docker" Instance.
 
 Independent safety net alongside destroy()/reaper.py, for the case a
 teardown call leaves a container running despite the DB saying it was
@@ -43,7 +43,7 @@ def sweep_once() -> int:
             if host.container_ref
         }
         for container in client.containers.list(all=True):
-            if not container.name.startswith("ctf-"):
+            if not container.name.startswith(config.CONTAINER_NAME_PREFIX):
                 continue
             if container.id in live_refs:
                 continue

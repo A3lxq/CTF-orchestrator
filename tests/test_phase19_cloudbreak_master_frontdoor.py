@@ -53,6 +53,10 @@ import pytest
 import requests
 
 BASE_URL = os.environ.get("ORCHESTRATOR_TEST_URL", "http://127.0.0.1:9100")
+# Must track config.CONTAINER_NAME_PREFIX -- a test stack using a
+# different prefix (e.g. "tst-") needs these hand-built container
+# names to match reality, not just assume the real deployment's "ctf-".
+CONTAINER_NAME_PREFIX = os.environ.get("ORCHESTRATOR_CONTAINER_PREFIX", "ctf-")
 BOX_ID = "cloudbreak-master-frontdoor"
 _TEAM_ID_BASE = __import__("secrets").randbelow(1_000_000)
 
@@ -72,11 +76,11 @@ def _port(inst: dict, container_port: int) -> int:
 
 
 def _frontproxy_container(team_id: int) -> str:
-    return f"ctf-{BOX_ID}-{team_id}-frontproxy"
+    return f"{CONTAINER_NAME_PREFIX}{BOX_ID}-{team_id}-frontproxy"
 
 
 def _admin_api_container(team_id: int) -> str:
-    return f"ctf-{BOX_ID}-{team_id}-admin-api"
+    return f"{CONTAINER_NAME_PREFIX}{BOX_ID}-{team_id}-admin-api"
 
 
 # --- raw-socket CL.TE smuggling primitives (never requests/curl) -----------

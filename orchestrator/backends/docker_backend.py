@@ -130,7 +130,7 @@ class DockerBackend(RuntimeBackend):
         if spec.nested_docker:
             return self._provision_nested_docker_sync(instance, spec, team_secret, flag_prefix)
 
-        network_name = f"ctf-{spec.box_id}-{instance.team_id}"
+        network_name = f"{config.CONTAINER_NAME_PREFIX}{spec.box_id}-{instance.team_id}"
 
         pub_network = self._get_or_create_network(network_name)
         # One bridge network per distinct internal_groups name referenced
@@ -348,7 +348,7 @@ class DockerBackend(RuntimeBackend):
                 f"{p.container_port}/{p.protocol}": self._allocate_single_port(used_ports)
                 for p in front_door.ports
             }
-            container_name = f"ctf-{instance.box_id}-{instance.team_id}-outer"[:63]
+            container_name = f"{config.CONTAINER_NAME_PREFIX}{instance.box_id}-{instance.team_id}-outer"[:63]
             try:
                 stale = self._client.containers.get(container_name)
                 stale.remove(force=True)
@@ -423,7 +423,7 @@ class DockerBackend(RuntimeBackend):
             self._wait_for_service(config.DOCKER_HOST_PROBE_ADDRESS, port_num)
 
         return ProvisionResult(
-            network_name=f"ctf-{instance.box_id}-{instance.team_id}",
+            network_name=f"{config.CONTAINER_NAME_PREFIX}{instance.box_id}-{instance.team_id}",
             entry_host=config.DOCKER_HOST_PUBLIC_ADDRESS,
             entry_port=front_door_host_port,
             hosts=[
@@ -686,7 +686,7 @@ exit 1
                     # port number to the client with no NAT-aware translation),
                     # so container_port == host_port for every pasv port here.
 
-            container_name = f"ctf-{instance.box_id}-{instance.team_id}-{host_spec.name}"[:63]
+            container_name = f"{config.CONTAINER_NAME_PREFIX}{instance.box_id}-{instance.team_id}-{host_spec.name}"[:63]
             # Remove any stale container left behind from a previous failed run.
             try:
                 stale = self._client.containers.get(container_name)
@@ -831,13 +831,13 @@ exit 1
         await asyncio.to_thread(self._cleanup_failed_provision_sync, instance, spec)
 
     def _cleanup_failed_provision_sync(self, instance: Instance, spec: BoxSpec) -> None:
-        network_name = f"ctf-{instance.box_id}-{instance.team_id}"
+        network_name = f"{config.CONTAINER_NAME_PREFIX}{instance.box_id}-{instance.team_id}"
 
         if spec.nested_docker:
-            container_names = [f"ctf-{instance.box_id}-{instance.team_id}-outer"[:63]]
+            container_names = [f"{config.CONTAINER_NAME_PREFIX}{instance.box_id}-{instance.team_id}-outer"[:63]]
         else:
             container_names = [
-                f"ctf-{instance.box_id}-{instance.team_id}-{h.name}"[:63] for h in spec.hosts
+                f"{config.CONTAINER_NAME_PREFIX}{instance.box_id}-{instance.team_id}-{h.name}"[:63] for h in spec.hosts
             ]
         for name in container_names:
             try:

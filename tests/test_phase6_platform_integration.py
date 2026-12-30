@@ -17,6 +17,10 @@ import subprocess
 import requests
 
 BASE_URL = os.environ.get("ORCHESTRATOR_TEST_URL", "http://127.0.0.1:9100")
+# Must track config.CONTAINER_NAME_PREFIX -- a test stack using a
+# different prefix (e.g. "tst-") needs these hand-built container
+# names to match reality, not just assume the real deployment's "ctf-".
+CONTAINER_NAME_PREFIX = os.environ.get("ORCHESTRATOR_CONTAINER_PREFIX", "ctf-")
 MAX_INSTANCES_PER_TEAM = int(os.environ.get("ORCHESTRATOR_MAX_INSTANCES_PER_TEAM", "4"))
 _TEAM_ID_BASE = pysecrets.randbelow(1_000_000)
 
@@ -43,7 +47,7 @@ FILL_BOX_IDS = ["noob-orientation-server", "beginner-reading-room", "intermediat
 
 
 def _published_port(box_id: str, team_id: int, service_name: str, container_port: int) -> int:
-    name = f"ctf-{box_id}-{team_id}-{service_name}"
+    name = f"{CONTAINER_NAME_PREFIX}{box_id}-{team_id}-{service_name}"
     out = subprocess.run(
         ["docker", "inspect", "-f",
          f"{{{{(index (index .NetworkSettings.Ports \"{container_port}/tcp\") 0).HostPort}}}}", name],

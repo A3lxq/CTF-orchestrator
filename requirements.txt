@@ -9,3 +9,4 @@ pytest
 requests
 httpx
 python-multipart
+alembic

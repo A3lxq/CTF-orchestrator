@@ -32,6 +32,10 @@ import pytest
 import requests
 
 BASE_URL = os.environ.get("ORCHESTRATOR_TEST_URL", "http://127.0.0.1:9100")
+# Must track config.CONTAINER_NAME_PREFIX -- a test stack using a
+# different prefix (e.g. "tst-") needs these hand-built container
+# names to match reality, not just assume the real deployment's "ctf-".
+CONTAINER_NAME_PREFIX = os.environ.get("ORCHESTRATOR_CONTAINER_PREFIX", "ctf-")
 # Randomized once per process (not a fixed literal) so two pytest processes
 # running this file concurrently -- or even back-to-back, since Docker
 # container/network teardown is asynchronous and a DELETE returning 200
@@ -98,11 +102,11 @@ def two_teams(request):
 
 
 def _front_door_container(box_id: str, team_id: int) -> str:
-    return f"ctf-{box_id}-{team_id}-{BOX_CONFIG[box_id]['front_door']['service']}"
+    return f"{CONTAINER_NAME_PREFIX}{box_id}-{team_id}-{BOX_CONFIG[box_id]['front_door']['service']}"
 
 
 def _internal_container(box_id: str, team_id: int, service: str) -> str:
-    return f"ctf-{box_id}-{team_id}-{service}"
+    return f"{CONTAINER_NAME_PREFIX}{box_id}-{team_id}-{service}"
 
 
 def _published_port(container_name: str, container_port: int) -> int:

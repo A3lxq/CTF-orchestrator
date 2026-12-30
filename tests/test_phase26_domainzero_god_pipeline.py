@@ -74,6 +74,10 @@ import pytest
 import requests
 
 BASE_URL = os.environ.get("ORCHESTRATOR_TEST_URL", "http://127.0.0.1:9100")
+# Must track config.CONTAINER_NAME_PREFIX -- a test stack using a
+# different prefix (e.g. "tst-") needs these hand-built container
+# names to match reality, not just assume the real deployment's "ctf-".
+CONTAINER_NAME_PREFIX = os.environ.get("ORCHESTRATOR_CONTAINER_PREFIX", "ctf-")
 _TEAM_ID_BASE = pysecrets.randbelow(1_000_000)
 
 BOX_ID = "domainzero-god-pipeline"
@@ -87,7 +91,7 @@ def expected_flag(secret: str, n: int) -> str:
 
 
 def _outer_container_name(team_id: int) -> str:
-    return f"ctf-{BOX_ID}-{team_id}-outer"[:63]
+    return f"{CONTAINER_NAME_PREFIX}{BOX_ID}-{team_id}-outer"[:63]
 
 
 def _port(inst: dict, container_port: int) -> int:

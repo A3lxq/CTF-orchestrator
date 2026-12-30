@@ -8,6 +8,13 @@ DATABASE_URL = os.environ.get("ORCHESTRATOR_DATABASE_URL", "sqlite:///./orchestr
 # against the same orchestrator.
 DEFAULT_BACKEND = os.environ.get("ORCHESTRATOR_DEFAULT_BACKEND", "docker")
 BOX_IMAGE_PREFIX = os.environ.get("ORCHESTRATOR_IMAGE_PREFIX", "ctf-boxes")
+# Every container/network this orchestrator creates is named with this
+# prefix, and container_sweep.py force-removes any container carrying it
+# that isn't a live instance's own container_ref. Two orchestrators
+# sharing one Docker daemon (e.g. a test stack alongside the real one)
+# MUST use different prefixes, or each one's sweep deletes the other's
+# containers. A test stack's prefix must not start with this value.
+CONTAINER_NAME_PREFIX = os.environ.get("ORCHESTRATOR_CONTAINER_PREFIX", "ctf-")
 DOCKER_HOST_PUBLIC_ADDRESS = os.environ.get("ORCHESTRATOR_PUBLIC_ADDRESS", "127.0.0.1")
 # Used ONLY for the orchestrator's own readiness probe immediately after
 # provisioning a box (docker_backend.py's _wait_for_service calls) --

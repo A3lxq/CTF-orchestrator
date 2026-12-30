@@ -27,6 +27,10 @@ import pytest
 import requests
 
 BASE_URL = os.environ.get("ORCHESTRATOR_TEST_URL", "http://127.0.0.1:9100")
+# Must track config.CONTAINER_NAME_PREFIX -- a test stack using a
+# different prefix (e.g. "tst-") needs these hand-built container
+# names to match reality, not just assume the real deployment's "ctf-".
+CONTAINER_NAME_PREFIX = os.environ.get("ORCHESTRATOR_CONTAINER_PREFIX", "ctf-")
 # Randomized once per process (not a fixed literal) so two pytest processes
 # running this file concurrently -- or even back-to-back, since Docker
 # container/network teardown is asynchronous and a DELETE returning 200
@@ -100,8 +104,8 @@ def test_flag_uniqueness(two_teams):
 def test_network_isolation(two_teams):
     box_id, inst1, inst2, _, _ = two_teams
     cfg = BOX_CONFIG[box_id]
-    name1 = f"ctf-{box_id}-{_TEAM_ID_BASE + 1}-{cfg['service']}"
-    name2 = f"ctf-{box_id}-{_TEAM_ID_BASE + 2}-{cfg['service']}"
+    name1 = f"{CONTAINER_NAME_PREFIX}{box_id}-{_TEAM_ID_BASE + 1}-{cfg['service']}"
+    name2 = f"{CONTAINER_NAME_PREFIX}{box_id}-{_TEAM_ID_BASE + 2}-{cfg['service']}"
     ip1 = _internal_ip(name1)
     ip2 = _internal_ip(name2)
 
@@ -123,7 +127,7 @@ def test_idempotent_create(two_teams):
 def test_destroy_actually_tears_down(two_teams):
     box_id, inst1, _, _, _ = two_teams
     cfg = BOX_CONFIG[box_id]
-    name1 = f"ctf-{box_id}-{_TEAM_ID_BASE + 1}-{cfg['service']}"
+    name1 = f"{CONTAINER_NAME_PREFIX}{box_id}-{_TEAM_ID_BASE + 1}-{cfg['service']}"
     requests.delete(f"{BASE_URL}/instances/{inst1['instance_id']}").raise_for_status()
     time.sleep(1)
     result = subprocess.run(["docker", "inspect", name1], capture_output=True)
@@ -134,7 +138,7 @@ def _published_port(box_id: str, instance: dict, cfg: dict) -> int:
     # entry_port reflects the box spec's first port, not necessarily the
     # one this test wants to probe -- look up the actual published port
     # for cfg['port']/tcp directly.
-    name = f"ctf-{box_id}-{instance['team_id']}-{cfg['service']}"
+    name = f"{CONTAINER_NAME_PREFIX}{box_id}-{instance['team_id']}-{cfg['service']}"
     out = subprocess.run(
         ["docker", "inspect", "-f",
          f"{{{{(index (index .NetworkSettings.Ports \"{cfg['port']}/tcp\") 0).HostPort}}}}", name],

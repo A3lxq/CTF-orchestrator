@@ -42,6 +42,10 @@ import pytest
 import requests
 
 BASE_URL = os.environ.get("ORCHESTRATOR_TEST_URL", "http://127.0.0.1:9100")
+# Must track config.CONTAINER_NAME_PREFIX -- a test stack using a
+# different prefix (e.g. "tst-") needs these hand-built container
+# names to match reality, not just assume the real deployment's "ctf-".
+CONTAINER_NAME_PREFIX = os.environ.get("ORCHESTRATOR_CONTAINER_PREFIX", "ctf-")
 # Randomized once per process -- same reasoning as every other test file in
 # this project (see test_phase2_boxes.py's own comment): avoids collisions
 # across concurrent/sequential runs of this same file.
@@ -57,7 +61,7 @@ def expected_flag(secret: str, n: int) -> str:
 
 
 def _outer_container_name(team_id: int) -> str:
-    return f"ctf-{BOX_ID}-{team_id}-outer"[:63]
+    return f"{CONTAINER_NAME_PREFIX}{BOX_ID}-{team_id}-outer"[:63]
 
 
 def _outer_exec(team_id: int, *args: str) -> subprocess.CompletedProcess:
