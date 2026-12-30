@@ -4,3 +4,4 @@ __pycache__/
 orchestrator.db
 .pytest_cache/
 .claude/worktrees/
+deploy.env
