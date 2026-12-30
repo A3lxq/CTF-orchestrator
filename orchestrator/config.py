@@ -42,6 +42,12 @@ REAPER_INTERVAL_SECONDS = int(os.environ.get("ORCHESTRATOR_REAPER_INTERVAL_SECON
 # container_sweep.py's own docstring for why the grace period exists.
 CONTAINER_SWEEP_INTERVAL_SECONDS = int(os.environ.get("ORCHESTRATOR_CONTAINER_SWEEP_INTERVAL_SECONDS", "300"))
 CONTAINER_SWEEP_GRACE_SECONDS = int(os.environ.get("ORCHESTRATOR_CONTAINER_SWEEP_GRACE_SECONDS", "600"))
+# How often health_check.py asks each backend for an instance's REAL
+# status, independent of the DB's own stored status -- catches a dead
+# instance (e.g. the host rebooted and lost every container) that
+# reaper.py's purely time-based sweep can't, since expires_at hasn't
+# passed yet. See health_check.py's own docstring.
+HEALTH_CHECK_INTERVAL_SECONDS = int(os.environ.get("ORCHESTRATOR_HEALTH_CHECK_INTERVAL_SECONDS", "60"))
 _APP_ENV_ALIASES = {
     "": "production",
     "production": "production",

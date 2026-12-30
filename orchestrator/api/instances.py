@@ -76,10 +76,25 @@ async def create_instance(req: CreateInstanceRequest):
             .one_or_none()
         )
         if existing is not None:
-            # Idempotent: a second GZCTF challenge card for the same
-            # (team, box) attaches to the already-running instance rather
-            # than provisioning a duplicate.
-            return _to_response(existing)
+            # Lazy import: health_check imports this module's own
+            # get_backend, so an eager top-level import here would be
+            # circular (same reasoning as KubernetesBackend's own lazy
+            # import above).
+            from .. import health_check
+
+            if await health_check._is_dead(existing):
+                # The DB row says RUNNING, but the backend disagrees --
+                # e.g. the host rebooted and lost the container. Recover
+                # it (DESTROYED) and fall through to provision a fresh
+                # one below, rather than handing back stale connection
+                # info for an instance that no longer exists.
+                await health_check._recover(session, existing)
+                session.commit()
+            else:
+                # Idempotent: a second GZCTF challenge card for the same
+                # (team, box) attaches to the already-running instance
+                # rather than provisioning a duplicate.
+                return _to_response(existing)
 
         # Per-team cap, enforced only here -- a genuinely NEW instance --
         # never on the idempotent reattach path above. Load-bearing now

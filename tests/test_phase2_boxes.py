@@ -134,6 +134,43 @@ def test_destroy_actually_tears_down(two_teams):
     assert result.returncode != 0, "container must be gone after destroy, not just marked destroyed in the DB"
 
 
+def test_dead_instance_is_recovered_on_reattach():
+    """P1.7: a RUNNING row whose container is gone behind the
+    orchestrator's back (e.g. the host rebooted) must not be handed
+    back as-is on the next create_instance call for the same
+    (team, box) -- it should be recovered (destroyed) and replaced
+    with a genuinely fresh instance."""
+    box_id = "noob-orientation-server"
+    team_id = _TEAM_ID_BASE + 100
+    cfg = BOX_CONFIG[box_id]
+
+    r1 = requests.post(f"{BASE_URL}/instances", json={"team_id": team_id, "box_id": box_id, "team_secret": pysecrets.token_hex(32)})
+    r1.raise_for_status()
+    inst1 = r1.json()
+    inst2 = None
+    try:
+        name1 = f"{CONTAINER_NAME_PREFIX}{box_id}-{team_id}-{cfg['service']}"
+        subprocess.run(["docker", "rm", "-f", name1], capture_output=True)
+
+        # DB row still says running -- nothing has told the orchestrator yet.
+        still_running = requests.get(f"{BASE_URL}/instances/{inst1['instance_id']}")
+        still_running.raise_for_status()
+        assert still_running.json()["status"] == "running"
+
+        r2 = requests.post(f"{BASE_URL}/instances", json={"team_id": team_id, "box_id": box_id, "team_secret": pysecrets.token_hex(32)})
+        r2.raise_for_status()
+        inst2 = r2.json()
+        assert inst2["instance_id"] != inst1["instance_id"], "must provision fresh, not hand back the dead one"
+        assert inst2["status"] == "running"
+
+        recovered = requests.get(f"{BASE_URL}/instances/{inst1['instance_id']}")
+        assert recovered.json()["status"] == "destroyed"
+    finally:
+        requests.delete(f"{BASE_URL}/instances/{inst1['instance_id']}")
+        if inst2 is not None:
+            requests.delete(f"{BASE_URL}/instances/{inst2['instance_id']}")
+
+
 def _published_port(box_id: str, instance: dict, cfg: dict) -> int:
     # entry_port reflects the box spec's first port, not necessarily the
     # one this test wants to probe -- look up the actual published port
