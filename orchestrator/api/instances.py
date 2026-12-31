@@ -352,8 +352,16 @@ async def destroy_instance(instance_id: str):
             raise HTTPException(status_code=404, detail="instance not found")
         if instance.status == InstanceStatus.DESTROYED:
             return
-        backend = get_backend(instance.backend)
-        await backend.destroy(instance)
+        # Same unhandled-crash shape create_instance had: get_backend()
+        # or backend.destroy() failing here (e.g. a misconfigured
+        # Kubernetes backend) had no handler at all, reaching FastAPI's
+        # default one and returning a non-JSON body ctf-platform's
+        # client can only report as a generic, undiagnosable failure.
+        try:
+            backend = get_backend(instance.backend)
+            await backend.destroy(instance)
+        except Exception as e:
+            raise HTTPException(status_code=500, detail=f"destroy failed: {e}") from e
         instance.status = InstanceStatus.DESTROYED
         instance.destroyed_at = utcnow()
         session.commit()
