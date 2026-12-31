@@ -169,6 +169,29 @@ async def create_instance(req: CreateInstanceRequest):
                 ),
             )
 
+        # A stale ERROR row at this (team_id, box_id) from an earlier
+        # failed attempt would otherwise collide with the INSERT below
+        # against ix_instances_team_box_live -- it holds no real
+        # resources (the except block below already ran
+        # cleanup_failed_provision for it), so there's nothing to lose by
+        # retiring it before a legitimate retry, rather than making the
+        # retry bounce off a misleading "concurrent request" 429.
+        # Confirmed live: retrying the same box after a provisioning
+        # failure hit exactly that 429 before this.
+        stale_error = (
+            session.query(Instance)
+            .filter(
+                Instance.team_id == req.team_id,
+                Instance.box_id == req.box_id,
+                Instance.status == InstanceStatus.ERROR,
+            )
+            .one_or_none()
+        )
+        if stale_error is not None:
+            stale_error.status = InstanceStatus.DESTROYED
+            stale_error.destroyed_at = utcnow()
+            session.commit()
+
         ttl = req.ttl_minutes or config.DEFAULT_TTL_MINUTES
         instance = Instance(
             team_id=req.team_id,
@@ -208,16 +231,30 @@ async def create_instance(req: CreateInstanceRequest):
             )
         session.refresh(instance)
 
-        backend = get_backend(instance.backend)
+        backend = None
         try:
+            # get_backend() belongs inside this try too, not just
+            # backend.provision() -- it's the first thing that can fail
+            # for a backend that isn't ready (confirmed: a misconfigured
+            # KubernetesBackend raises a plain RuntimeError here, not an
+            # HTTPException). Left outside the try, that exception was
+            # completely unhandled: it skipped the ERROR transition below
+            # entirely (leaving this PENDING row stuck forever, still
+            # counted against the team's quota -- the instance was
+            # already committed above) and propagated to FastAPI's
+            # default handler, which returns a non-JSON body that
+            # ctf-platform's client can only report as a generic
+            # "orchestrator request failed" with no real detail.
+            backend = get_backend(instance.backend)
             result = await backend.provision(instance, spec, req.team_secret, req.flag_prefix or "HLC")
         except Exception as e:
             instance.status = InstanceStatus.ERROR
             session.commit()
-            try:
-                await backend.cleanup_failed_provision(instance, spec)
-            except Exception:
-                pass  # best-effort; don't mask the original provisioning error
+            if backend is not None:
+                try:
+                    await backend.cleanup_failed_provision(instance, spec)
+                except Exception:
+                    pass  # best-effort; don't mask the original provisioning error
             raise HTTPException(status_code=500, detail=f"provisioning failed: {e}") from e
 
         instance.network_name = result.network_name
