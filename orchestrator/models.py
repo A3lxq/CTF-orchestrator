@@ -8,9 +8,11 @@ from sqlalchemy import (
     DateTime,
     Enum,
     ForeignKey,
+    Index,
     Integer,
     String,
     create_engine,
+    text,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, sessionmaker
 from sqlalchemy.types import TypeDecorator
@@ -64,13 +66,26 @@ class Instance(Base):
     __tablename__ = "instances"
     __table_args__ = (
         # Enforces idempotent create: only one non-destroyed instance per
-        # (team_id, box_id) at a time. SQLite/Postgres both support partial
-        # unique indexes via a plain UniqueConstraint is NOT enough on its
-        # own (it would also forbid re-provisioning after destroy), so this
-        # is additionally enforced in application code at create time by
-        # querying for an existing non-destroyed row first -- see
-        # api/instances.py. The DB constraint here is a second line of
-        # defense against concurrent double-creates, scoped loosely.
+        # (team_id, box_id) at a time. A plain UniqueConstraint is NOT
+        # enough on its own (it would also forbid re-provisioning after
+        # destroy), hence the partial index. This closes a real race:
+        # concurrent create_instance calls for the same (team_id, box_id)
+        # each read "no existing row" before any of them commits, so the
+        # application-level check in api/instances.py alone let all of
+        # them through to provision their own separate container
+        # (confirmed: 3 concurrent requests produced 3 distinct host
+        # ports, 2 of which then failed/timed out). Whichever INSERT
+        # commits first now wins the index; the rest raise IntegrityError,
+        # which create_instance catches and resolves by returning the
+        # winner instead of also provisioning.
+        Index(
+            "ix_instances_team_box_live",
+            "team_id",
+            "box_id",
+            unique=True,
+            sqlite_where=text("status != 'DESTROYED'"),
+            postgresql_where=text("status != 'DESTROYED'"),
+        ),
     )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))

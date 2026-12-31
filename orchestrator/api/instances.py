@@ -2,6 +2,7 @@ import hmac
 from datetime import timedelta
 
 from fastapi import APIRouter, Depends, Header, HTTPException
+from sqlalchemy.exc import IntegrityError
 
 from .. import config
 from ..backends.base import RuntimeBackend
@@ -100,12 +101,20 @@ async def create_instance(req: CreateInstanceRequest):
         # never on the idempotent reattach path above. Load-bearing now
         # that ctf-platform's self-registration is open to anyone: a
         # single anonymous signup could otherwise request all 8 boxes
-        # with no limit.
+        # with no limit. Excludes ERROR same as the platform-wide
+        # live_count below -- `!= DESTROYED` alone let a single failed
+        # provision (e.g. a race against another concurrent create for
+        # the same box, or any other transient provisioning failure)
+        # permanently consume one of the team's 4 slots: nothing ever
+        # re-counts it, since the reaper only revisits it once its
+        # *full* TTL elapses (not on any shorter cadence), and a holder
+        # with no real container behind it has no way to free the slot
+        # itself in the meantime. Confirmed via direct reproduction.
         active_count = (
             session.query(Instance)
             .filter(
                 Instance.team_id == req.team_id,
-                Instance.status != InstanceStatus.DESTROYED,
+                Instance.status.in_([InstanceStatus.PENDING, InstanceStatus.RUNNING]),
             )
             .count()
         )
@@ -170,7 +179,33 @@ async def create_instance(req: CreateInstanceRequest):
             expires_at=utcnow() + timedelta(minutes=ttl),
         )
         session.add(instance)
-        session.commit()
+        try:
+            session.commit()
+        except IntegrityError:
+            # Lost the race against another concurrent create_instance call
+            # for this same (team_id, box_id) -- the `existing` lookup
+            # above ran before either side had committed, so both passed
+            # it. ix_instances_team_box_live (a partial unique index on
+            # non-destroyed rows) is what actually serializes this; only
+            # one commit can win it. Roll back this attempt and adopt
+            # whatever the winner ends up as, rather than also trying to
+            # provision a second, redundant container.
+            session.rollback()
+            winner = (
+                session.query(Instance)
+                .filter(
+                    Instance.team_id == req.team_id,
+                    Instance.box_id == req.box_id,
+                    Instance.status != InstanceStatus.DESTROYED,
+                )
+                .one()
+            )
+            if winner.status == InstanceStatus.RUNNING:
+                return _to_response(winner)
+            raise HTTPException(
+                status_code=429,
+                detail="a concurrent request is already provisioning this box for this team -- retry shortly",
+            )
         session.refresh(instance)
 
         backend = get_backend(instance.backend)
