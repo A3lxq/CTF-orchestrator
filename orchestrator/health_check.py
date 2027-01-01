@@ -23,8 +23,8 @@ async def check_once() -> int:
         running = session.query(Instance).filter(Instance.status == InstanceStatus.RUNNING).all()
         for instance in running:
             if await _is_dead(instance):
-                await _recover(session, instance)
-                recovered += 1
+                if await _recover(session, instance):
+                    recovered += 1
         session.commit()
     finally:
         session.close()
@@ -41,14 +41,25 @@ async def _is_dead(instance: Instance) -> bool:
     return real_status != "running"
 
 
-async def _recover(session, instance: Instance) -> None:
+async def _recover(session, instance: Instance) -> bool:
+    # Marking DESTROYED here means "confirmed gone" -- a DinD outer
+    # container that fails to die (Docker's own "did not receive an
+    # exit event" after a force-kill, seen on legendary-ferrymans-relay)
+    # can sit in a non-"running" status forever without actually being
+    # torn down. Only mark destroyed once backend.destroy() itself
+    # succeeds; on failure, leave status alone so the next sweep (and
+    # any player-initiated DELETE retry, which also only short-circuits
+    # on an already-DESTROYED row) keeps retrying the real teardown
+    # instead of lying about it.
     try:
         backend = get_backend(instance.backend)
         await backend.destroy(instance)
     except Exception:
         logger.exception("health check: best-effort destroy failed for dead instance %s", instance.id)
+        return False
     instance.status = InstanceStatus.DESTROYED
     instance.destroyed_at = utcnow()
+    return True
 
 
 async def run_forever() -> None:
