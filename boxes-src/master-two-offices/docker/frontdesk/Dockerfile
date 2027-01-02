@@ -24,6 +24,11 @@ COPY docker/frontdesk/supervisord.conf /etc/supervisor/conf.d/ctf.conf
 
 RUN chmod +x /opt/entrypoint.sh
 RUN useradd -m -s /bin/bash clerk
+# The app runs as this unprivileged account, not root and not clerk --
+# otherwise its own XXE could read clerk's flag4.txt directly (app and
+# clerk sharing a uid) in addition to root's flag5 (app running as
+# root), skipping both the SSH pivot and the cron PATH-hijack privesc.
+RUN useradd -m -s /usr/sbin/nologin svc
 
 EXPOSE 22 5000
 
