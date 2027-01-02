@@ -11,10 +11,17 @@
 # boxes-src/<box_id>/docker/<service>/Dockerfile, one per service, and
 # build one image per service, ctf-boxes/<box_id>-<service>:latest --
 # matching exactly how each box's spec YAML names its own `image:` field.
+#
+# Optionally takes one or more box_ids as arguments to rebuild just
+# those (e.g. after `./scripts/rebuild_boxes.sh <box_id>...` pulls in a
+# source fix) instead of every box -- skips the nested-daemon image
+# pull step in that case, since it's independent of any single box.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
+
+ONLY_BOXES=("$@")
 
 built=()
 failed=()
@@ -22,6 +29,13 @@ failed=()
 for box_dir in boxes-src/*/; do
     [[ -d "$box_dir" ]] || continue
     box_id="$(basename "$box_dir")"
+    if ((${#ONLY_BOXES[@]} > 0)); then
+        found=0
+        for wanted in "${ONLY_BOXES[@]}"; do
+            [[ "$wanted" == "$box_id" ]] && found=1 && break
+        done
+        ((found)) || continue
+    fi
     # VM-only boxes (spec yaml says vm_only: true) have no Docker image
     # by design -- never treat their Dockerfile-less dir as a failure.
     if grep -q "^vm_only: true" "orchestrator/boxes/specs/${box_id}.yaml" 2>/dev/null; then
@@ -65,6 +79,9 @@ for box_dir in boxes-src/*/; do
     fi
 done
 
+if ((${#ONLY_BOXES[@]} > 0)); then
+    echo "==> Skipping nested-daemon prerequisite pull (only rebuilding: ${ONLY_BOXES[*]})"
+else
 echo "==> Pulling ctf-boxes/legendary-ferrymans-relay's nested-daemon prerequisites"
 for image in docker:27-dind alpine:latest; do
     # Pull only if missing: on reruns/offline hosts an unconditional pull
@@ -81,6 +98,7 @@ for image in docker:27-dind alpine:latest; do
         failed+=("$image")
     fi
 done
+fi
 
 echo
 echo "==================== build_boxes.sh summary ===================="
