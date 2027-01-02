@@ -14,9 +14,16 @@ COPY docker/config/sudoers_exam /etc/sudoers_exam
 RUN rm -rf /var/www/html/*
 COPY docker/web/ /var/www/html/
 
-# Copy startup scripts (entrypoint, per-team flag generator, SSH key
-# material, FTP instructions, the stego backup image)
-COPY docker/scripts/ /scripts/
+# Copy startup scripts and the assets entrypoint.sh expects alongside
+# it (id_rsa/id_rsa.pub -- the intentionally-static key also embedded
+# in security_backup.png's EXIF, not meant to be freshly regenerated
+# per container -- and ssh_instructions.txt).
+COPY docker/scripts/entrypoint.sh /scripts/entrypoint.sh
+COPY docker/scripts/id_rsa /scripts/id_rsa
+COPY docker/scripts/id_rsa.pub /scripts/id_rsa.pub
+COPY docker/scripts/ssh_instructions.txt /scripts/ssh_instructions.txt
+COPY docker/scripts/generate_flags.py /scripts/generate_flags.py
+COPY docker/scripts/about.html.template /scripts/about.html.template
 RUN chmod +x /scripts/entrypoint.sh
 
 # Expose only the 3 designated challenge ports (+ passive FTP ports)

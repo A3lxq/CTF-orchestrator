@@ -3,10 +3,11 @@ set -e
 
 : "${CTF_SECRET:?CTF_SECRET must be set}"
 export CTF_SECRET
-
 flag() { python3 /scripts/generate_flags.py "$1"; }
 
 echo "[*] Initializing Apex Cyber Defense Exam Environment..."
+
+sed "s/{{FLAG1}}/$(flag 1)/" /scripts/about.html.template > /var/www/html/about.html
 
 if ! id "alicesmith" &>/dev/null; then
     useradd -m -s /bin/bash alicesmith
@@ -32,18 +33,16 @@ rm -rf "$USER_HOME/id_rsa" "$USER_HOME/backups"
 cp /scripts/ssh_instructions.txt "$USER_HOME/ssh_instructions.txt"
 chmod 644 "$USER_HOME/ssh_instructions.txt"
 
-# Flag 1: web recon -- substitute into the already-deployed about.html
-sed -i "s/FLAG1_PLACEHOLDER/$(flag 1)/" /var/www/html/about.html
-
 # Flag 2 & Clue
-echo "$(flag 2)" > "$USER_HOME/user.txt"
+FLAG2="$(flag 2)"
+echo "$FLAG2" > "$USER_HOME/user.txt"
 chmod 600 "$USER_HOME/user.txt"
 
 cat << EOF > "$USER_HOME/clue.txt"
 ========================================================================
 STAGE 3 COMPLETE - PRIVILEGE ESCALATION NOTICE
 ========================================================================
-Flag 2: $(flag 2)
+Flag 2: $FLAG2
 
 CLUE FOR NEXT STAGE:
 The target system has a misconfigured administrative utility.
@@ -55,21 +54,11 @@ The target system has a misconfigured administrative utility.
 EOF
 chmod 644 "$USER_HOME/clue.txt"
 
-# Flags 1-3 are also retrievable as plain files over the same FTP
-# session as ssh_instructions.txt/clue.txt/user.txt -- matches the
-# original OVA's own /home/ctf/flags/{flag1,flag2,flag3}.txt, except
-# flag3.txt here is genuinely distinct (on the OVA it duplicated the
-# root flag verbatim; this box has 4 real, independent flags).
-echo "$(flag 1)" > "$USER_HOME/flag1.txt"
-echo "$(flag 2)" > "$USER_HOME/flag2.txt"
-echo "$(flag 3)" > "$USER_HOME/flag3.txt"
-chmod 644 "$USER_HOME/flag1.txt" "$USER_HOME/flag2.txt" "$USER_HOME/flag3.txt"
-
 chown -R alicesmith:alicesmith "$USER_HOME"
 
-# Flag 4: root compromise
+# Root Flag
 mkdir -p /root
-echo "$(flag 4)" > /root/root.txt
+echo "$(flag 3)" > /root/root.txt
 chmod 600 /root/root.txt
 
 # Sudoers
@@ -79,23 +68,6 @@ chmod 440 /etc/sudoers.d/alicesmith
 mkdir -p /run/sshd
 ssh-keygen -A
 mkdir -p /var/run/vsftpd/empty
-
-# Passive FTP port range + externally-reachable address, injected by the
-# orchestrator (docker_backend.py/k8s_backend.py via the spec's
-# pasv_range). Defaults keep this box working unchanged for a standalone/
-# non-orchestrated run (docker-compose.yml's own static port mapping).
-PASV_MIN_PORT="${PASV_MIN_PORT:-21100}"
-PASV_MAX_PORT="${PASV_MAX_PORT:-21110}"
-PASV_ADDRESS="${PASV_ADDRESS:-}"
-sed -i \
-    -e "s/PASV_MIN_PORT_PLACEHOLDER/$PASV_MIN_PORT/" \
-    -e "s/PASV_MAX_PORT_PLACEHOLDER/$PASV_MAX_PORT/" \
-    /etc/vsftpd.conf
-if [ -n "$PASV_ADDRESS" ]; then
-    sed -i "s/PASV_ADDRESS_PLACEHOLDER/$PASV_ADDRESS/" /etc/vsftpd.conf
-else
-    sed -i "/pasv_address=PASV_ADDRESS_PLACEHOLDER/d" /etc/vsftpd.conf
-fi
 
 service nginx start
 
